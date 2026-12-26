@@ -69,7 +69,9 @@ El botón «Inundación» abre un instructivo 3D de nueve pasos sobre la ciudad 
 
 **Barrios y localidades:** están en `inundacion.json`. Un asistente revisa las fuentes dos veces por día y carga solo lo que tiene fecha y fuente. Las reglas están en `ACTUALIZAR.md` y el control en `fuente/valida.py`.
 
-La maqueta (`fuente/ciudad.js`) es orientativa: el terraplén y las bombas siguen de forma aproximada el Plano 5 de la Ordenanza Municipal 6959, y el relieve tiene errores de unos dos metros. No sirve para saber si una casa se va a inundar.
+**Altura del terreno por barrio:** sale de los mapas «Aptitud del terreno» y «Cotas del terreno» de GEFOR, Asociación de Geógrafos de Formosa (24 de diciembre de 2026), que usan el modelo digital de la ciudad y puntos de nivelación del IGN. `fuente/cotas.py` lee las franjas de color de la imagen y arma el relieve y la tabla `fuente/cotas.json`. Los mapas originales son de GEFOR y no se incluyen en el repositorio.
+
+La maqueta (`fuente/ciudad.js`) es orientativa: el terraplén y las bombas siguen de forma aproximada el Plano 5 de la Ordenanza Municipal 6959, y el relieve fuera de los barrios es aproximado. No sirve para saber si una casa se va a inundar.
 
 **Fotos satelitales de la maqueta:**
 

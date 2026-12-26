@@ -1,4 +1,4 @@
-import{frase}from'./frases.js';import{LOC,ST,FLOW,QUIET,W,norm,wmo,lvl,flow,pron,fm,fd,VB,MODELS,dateAt,dow,longd,fecha,largo,parte,franja,animo,rioInfo,remanso,PA,INF}from'./data.js';
+import COTAS0 from'./cotas.json';export const COTAS=COTAS0;import{frase}from'./frases.js';import{LOC,ST,FLOW,QUIET,W,norm,wmo,lvl,flow,pron,fm,fd,VB,MODELS,dateAt,dow,longd,fecha,largo,parte,franja,animo,rioInfo,remanso,PA,INF}from'./data.js';
 export const m2=v=>{const c=Math.round(v*100),m=Math.floor(c/100),r=c%100;const n=m===1?'1 metro':`${m} metros`;return r?`${n} con ${r} centímetros`:n};
 const viejo=a=>a<=0?'de hoy':a===1?'de ayer':`de hace ${a} días`;const cap=s=>s[0].toUpperCase()+s.slice(1);
 export function findPlace(q){const s=' '+norm(q)+' ';let b=-1,L=0;LOC.forEach((l,i)=>{const n=norm(l.n);if(s.includes(' '+n+' ')&&n.length>L){b=i;L=n.length}});
@@ -62,6 +62,19 @@ export const bajaSrc=()=>{const L=INF.parana&&INF.parana.largo,e=pron(PA[0]),g=p
 export const rioSrc=n=>n==='Paraná'?`INA y Prefectura, medido el ${fd(lvl(PA[0]).when)}${pron(PA[0])?`. Pronóstico INA del ${fd(pron(PA[0]).e||dateAt(0))}`:''}`:n==='Paraguay'?stSrc(ST[1]):'GloFAS, modelo mundial';
 export const SAFE='Si estás en zona de riesgo, seguí a Defensa Civil, teléfono 103. No cruces agua en movimiento, ni a pie ni en auto.';
 // Barrios de la ciudad de Formosa: solo lo que está informado, con su fecha
+// Altura del terreno por barrio, en la escala del hidrómetro del puerto. Porcentaje de cada franja alrededor del nombre en el mapa de GEFOR.
+export const TOPE=[9.69,10.73,11.7,12.2],FRA=['Menos de 9,69 m','De 9,69 a 10,73 m','De 10,73 a 11,70 m','De 11,70 a 12,20 m','Más de 12,20 m'];
+const ALI={'nanqom':'namqom|nam qom','virgen del pilar':'virgen la pilar','lote 111':'lote ciento once','bernardino rivadavia':'lote 4|lote cuatro','1 de mayo':'primero de mayo','san isidro':'urbanizacion san isidro'};
+const nomb=c=>{const n=norm(c[0]);return[n,...(ALI[n]||'').split('|').filter(Boolean)]};
+export const cotaDe=t=>{const s=norm(t.replace(/ \(.*/,''));return COTAS.find(c=>nomb(c).includes(s))};
+export function findCota(q){const s=' '+norm(q)+' ';if(!/ (barrio|altura|alto|alta|bajo|baja|cota|terreno|inunda\w*|agua) /.test(s)||/ (rio|bermejo|pilcomayo|parana) /.test(s)&&!/ barrio /.test(s))return null;return COTAS.map(c=>[c,Math.max(0,...nomb(c).map(n=>s.includes(' '+n+' ')?n.length:0))]).filter(x=>x[1]&&(/ barrio /.test(s)||!/^(norte|obrero|militar|fontana|libertad|evita|centro)$/.test(norm(x[0][0])))).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0]||null}
+export const pideAltos=q=>{const s=' '+norm(q)+' ';return/ (barrios?|zonas?|partes?|lugares) /.test(s)&&/ (altos?|altas?|bajos?|bajas?) /.test(s)&&/ (que|cual|cuales|donde|mas) /.test(s)?/ (bajos?|bajas?) /.test(s)?'bajo':'alto':null};
+export function cotaTxt(c,corto){const e=c[3].map((p,i)=>p>=15?i:-1).filter(i=>i>=0),a=e[0],b=e[e.length-1],M=v=>corto?fm(v)+' m':m2(v),v=lvl(ST[1]).v;
+ const r=a===b?a===0?`está por debajo de los ${M(9.69)}`:a===4?`está por encima de los ${M(12.2)}`:`está entre ${M(TOPE[a-1])} y ${M(TOPE[a])}`:`va de ${a?M(TOPE[a-1]):`menos de ${M(9.69)}`} a ${b<4?M(TOPE[b]):`más de ${M(12.2)}`}`;
+ const bajo=a<4&&TOPE[a]<=v+.005,filo=!bajo&&a>0&&TOPE[a-1]<v;
+ return`Según el mapa de GEFOR, el terreno ${r}, en la escala del puerto. ${bajo?`Tiene partes más bajas que el río de hoy, que mide ${M(v)}: dependen de la defensa, si están adentro.`:filo?`Hay partes a una altura parecida a la del río de hoy, que mide ${M(v)}.`:`Está más alto que el río de hoy, que mide ${M(v)}. Igual puede juntarse agua de lluvia.`}`}
+export const bajosQue=v=>{let k=-1;TOPE.forEach((t,i)=>{if(t<=v+.005)k=i});if(k<0)return null;return{t:TOPE[k],L:COTAS.filter(c=>c[3].slice(0,k+1).reduce((a,b)=>a+b,0)>=40).map(c=>c[0])}};
+export const altosTxt=t=>{const j=L=>L.join(', ').replace(/, ([^,]*)$/,' y $1');return(t==='bajo'?`Según el mapa de GEFOR, los barrios con terreno más bajo son ${j(COTAS.filter(c=>c[3][0]>=50).map(c=>c[0]))}. Están por debajo de los ${m2(9.69)}: los de adentro dependen de la defensa y las bombas.`:`Según GEFOR, los barrios más altos son El Mistol 1, El Quebrachito, Namqom, Ibirá Pitá, Municipal, Juan Domingo Perón, Nuestra Señora de Luján y Villa Lourdes, con alrededor de trece metros en la escala del puerto.`)+' Más alto no quiere decir seguro: también cuentan la lluvia y las calles para salir.'};
 const COMUN=['centro','san martin','libertad y circuito cinco','independencia','san juan'];
 export function findBarrio(q){const s=(' '+norm(q)+' ').replace(' circuito 5 ',' circuito cinco ');return INF.barrios.find(b=>{const n=norm(b.n.replace(/ \(.*/,''));return s.includes(' '+n+' ')&&(s.includes(' barrio ')||!COMUN.includes(n))})}
 export const antiguo=b=>b.f&&(new Date(INF.fecha)-new Date(b.f))/864e5>90;

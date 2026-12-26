@@ -70,3 +70,7 @@ La maqueta (`fuente/ciudad.js`) es orientativa: el terraplén y las bombas sigue
 - Barrios: © colaboradores de OpenStreetMap, licencia ODbL.
 
 El relieve de afuera de la defensa se ajustó al agua visible el 23/12/2026, con el río a 9,54 m. Al oeste, donde esa foto no llega, es aproximado.
+
+## Cuándo baja el agua
+
+Si le preguntan cuándo baja el Paraná o cuándo va a poder correr el Paraguay, Kururú arma la respuesta en el momento con la medición y el pronóstico del INA para los dos ríos. Si el dato tiene más de diez minutos, lo vuelve a pedir antes de contestar. Con la app abierta, se actualiza sola cada quince minutos. La perspectiva a varias semanas está en `parana`, dentro de `inundacion.json`. Nunca da una fecha segura: depende de las lluvias.

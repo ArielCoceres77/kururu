@@ -11,10 +11,15 @@ Versión de prueba. No es un servicio de emergencia: las alertas las emite el Se
 | Dato | Fuente | Tipo |
 |---|---|---|
 | Altura del río Paraguay | INA y Prefectura Naval | Medición oficial |
+| Pronóstico de altura en Puerto Formosa y Puerto Pilcomayo | INA | Pronóstico oficial, se muestra como rango |
 | Caudal del Bermejo y el Pilcomayo | GloFAS, vía Open-Meteo | Estimación de un modelo |
-| Tiempo actual y pronóstico | Open-Meteo | Modelos mundiales |
+| Tiempo actual y pronóstico a 15 días | Open-Meteo | Modelos mundiales |
 | Comparación de lluvia | ECMWF, GFS, ICON, GEM, Météo-France, Met Office | Modelos mundiales |
 | Departamentos | mgaitan/departamentos_argentina | Mapa |
+
+La confianza de cada día (alta, media o baja) sale de dos cosas: qué tan lejos está y cuántos modelos coinciden.
+
+Se puede instalar en el celular o la computadora (`manifest.webmanifest` y `sw.js`). Sin internet muestra los últimos datos guardados.
 
 Las localidades tienen coordenadas aproximadas.
 

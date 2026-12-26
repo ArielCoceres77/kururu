@@ -71,7 +71,7 @@ export function makeWorld(cv,onPick){
   const w=W.now&&W.now[sel];setSky(w?w.c.weather_code:0,w?w.c.is_day:null,w?w.c.cloud_cover:null)}
  // cámara y vistas
  let tw=null,jump=null;const asp=()=>innerWidth/innerHeight;
- function pose(v){const a=asp();if(v==='hero'){const d=a<.75?12.6:a<1.2?9:8.6;return[new T.Vector3(1.2,2.7,HERO.z+d),new T.Vector3(0,a<.75?1.5:1.35,HERO.z)]}
+ function pose(v){const a=asp();if(v==='hero'){const d=a<.75?11.4:a<1.2?9:8.6;return[new T.Vector3(1.2,2.7,HERO.z+d),new T.Vector3(0,a<.75?1.2:1.35,HERO.z)]}
   const d=a<.75?13.2/a:13.5;const tg=new T.Vector3(.45,0,a<.75?1.2:.6);return[new T.Vector3(.45,d*.84,tg.z+d*.55),tg]}
  function go(v){st.view=v;const[p,t]=pose(v);tw={a:cam.position.clone(),b:p,c:ctl.target.clone(),d:t,k:0};ctl.enabled=false;hop(v==='hero'?-1:selI);ctl.minDistance=v==='hero'?6:5;ctl.maxDistance=v==='hero'?15:46}
  function hop(i){const map=i>=0;const b=map?V(LOC[i].lo,LOC[i].la,H+.12):HERO.clone().setY(.12);jump={a:frog.g.position.clone(),b,s0:frog.g.scale.x,s1:map?.36:1,k:0,h:map?1.6:3}}
@@ -91,4 +91,4 @@ export function makeWorld(cv,onPick){
   r.render(sc,cam);
   fr++;slow+=dt;if(fr===70){if(slow/70>.036&&pr>.8){pr=Math.max(.8,pr*.82);r.setPixelRatio(pr);r.setSize(innerWidth,innerHeight,false)}fr=0;slow=0}}
  size();data(0);{const[p,t]=pose('hero');cam.position.copy(p);ctl.target.copy(t);ctl.minDistance=6;ctl.maxDistance=15}
- return{step,go,hop,data,frog,st,setSky}}
+ return{step,go,hop,data,frog,st,setSky,cam,ctl,r,sc}}

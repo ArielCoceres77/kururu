@@ -1,0 +1,20 @@
+"""Controla inundacion.json antes de publicar. Uso: python3 fuente/valida.py (desde la raíz del repo)."""
+import json,re,sys
+a=open('inundacion.json',encoding='utf8').read();j=json.loads(a);E=[]
+D=r'^20\d\d-\d\d-\d\d$'
+def ok(c,m):
+    if not c:E.append(m)
+for k in ['fecha','hora','medidas','medidasFuente','barrios','textos','ayuda','centros','defensa','lugares','prono','fotos']:ok(k in j,'falta '+k)
+ok(re.match(D,j['fecha']),'fecha');ok(re.match(r'^\d\d:\d\d$',j['hora']),'hora')
+for i,L in j['medidas'].items():
+    t=[x[0] for x in L];ok(t==sorted(t),'medidas sin orden '+i)
+    for f,v in L:ok(re.match(r'^20\d\d-\d\d-\d\dT\d\d:\d\d$',f) and 0<v<13,f'medida rara {i} {f} {v}')
+for b in j['barrios']:
+    ok(b['c'] in('agua','lluvia','borde','alto','fuera'),'categoría '+b['n'])
+    if b['c'] in('agua','lluvia'):ok(all(b.get(x) for x in 'ftsu') and re.match(D,b['f']) and b['u'].startswith('https://'),'faltan fecha, texto o fuente en '+b['n'])
+    if 'p' in b:ok(-26.3<b['p'][0]<-26.05 and -58.35<b['p'][1]<-58.05,'punto raro '+b['n'])
+for l in j['lugares']:ok(re.match(D,l['f']) and l['u'].startswith('https://'),'lugar '+l['n'])
+for f in j['fotos']:ok(re.match(D,f['f']) and f['capa'] in('HLS_S30_Nadir_BRDF_Adjusted_Reflectance','HLS_L30_Nadir_BRDF_Adjusted_Reflectance'),'foto '+f['f'])
+ok('—' not in a,'hay rayas largas');ok('<' not in a,'hay etiquetas HTML')
+if E:print('\n'.join(E));sys.exit(1)
+print('OK',j['fecha'],j['hora'],len(j['barrios']),'barrios')

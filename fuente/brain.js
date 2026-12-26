@@ -46,7 +46,7 @@ export const rioSrc=n=>n==='Paraná'?`INA y Prefectura, medido el ${fd(lvl(PA[0]
 export const SAFE='Si estás en zona de riesgo, seguí a Defensa Civil, teléfono 103. No cruces agua en movimiento, ni a pie ni en auto.';
 // Barrios de la ciudad de Formosa: solo lo que está informado, con su fecha
 const COMUN=['centro','san martin','libertad y circuito cinco','independencia','san juan'];
-export function findBarrio(q){const s=' '+norm(q)+' ';return INF.barrios.find(b=>{const n=norm(b.n.replace(/ \(.*/,''));return s.includes(' '+n+' ')&&(s.includes(' barrio ')||!COMUN.includes(n))})}
+export function findBarrio(q){const s=(' '+norm(q)+' ').replace(' circuito 5 ',' circuito cinco ');return INF.barrios.find(b=>{const n=norm(b.n.replace(/ \(.*/,''));return s.includes(' '+n+' ')&&(s.includes(' barrio ')||!COMUN.includes(n))})}
 export const barTxt=b=>b.t?`${b.t} Es información del ${fd(b.f)}: puede haber cambiado.`:INF.textos[b.c][0];
 const has0=(s,a)=>a.some(x=>s.includes(x));
 export const isWeather=q=>!/^(hola )?(buen|buenas|buenos)( \w+)?$/.test(norm(q))&&(has0(norm(q),['llov','lluev','lluvia','tormenta','paraguas','manana','pronostico','semana','modelo','dias','lunes','martes','miercoles','jueves','viernes','sabado','domingo','enero','diciembre','carnaval','pascua','navidad','nochebuena','ano nuevo','fin de ano','asado','pesca','lavar la ropa','noche','tarde','madrugada','siesta','mas calor','mas caluroso','mas fresco','mas frio'])||!when(q).def);

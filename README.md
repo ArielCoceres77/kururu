@@ -59,6 +59,14 @@ El botón «Inundación» abre un instructivo 3D de ocho pasos sobre la ciudad d
 
 **Se actualiza solo:** altura y pronóstico del INA, lluvia (Open-Meteo) e imagen VIIRS de la NASA.
 
-**Se actualiza a mano:** la situación de los barrios y localidades. Está en `inundacion.json`: se edita ese archivo, se cambia `fecha` y `hora`, y la app lo toma sin compilar nada. Cada dato lleva su fecha y su fuente. No cargar rumores.
+**Barrios y localidades:** están en `inundacion.json`. Un asistente revisa las fuentes dos veces por día y carga solo lo que tiene fecha y fuente. Las reglas están en `ACTUALIZAR.md` y el control en `fuente/valida.py`.
 
 La maqueta (`fuente/ciudad.js`) es orientativa: el terraplén y las bombas siguen de forma aproximada el Plano 5 de la Ordenanza Municipal 6959, y el relieve tiene errores de unos dos metros. No sirve para saber si una casa se va a inundar.
+
+**Fotos satelitales de la maqueta:**
+
+- Base: Sentinel-2 cloudless 2024, de EOX IT Services (https://s2maps.eu), con datos modificados de Copernicus Sentinel. Licencia CC BY-NC-SA 4.0, sin uso comercial.
+- 13, 18 y 23 de diciembre de 2026: NASA HLS, con datos de Copernicus Sentinel-2, por NASA GIBS.
+- Barrios: © colaboradores de OpenStreetMap, licencia ODbL.
+
+El relieve de afuera de la defensa se ajustó al agua visible el 23/12/2026, con el río a 9,54 m. Al oeste, donde esa foto no llega, es aproximado.

@@ -23,6 +23,12 @@ Se puede instalar en el celular o la computadora (`manifest.webmanifest` y `sw.j
 
 Las localidades tienen coordenadas aproximadas.
 
+## A los saltos
+
+El botón "A los saltos" hace nacer el mapa y Kururú salta por la provincia. Tiene modo automático y modo manual. Cada localidad tiene su escenario en `fuente/lugares.js`; el orden está en `ORDEN`. Los escenarios son recreaciones, no réplicas exactas.
+
+El sapo cambia de ánimo con el tiempo real: tereré con más de 32 °C, abanico con más de 38 °C, paraguas de camalote si llueve, bufanda con 14 °C o menos.
+
 ## Cambiar la app
 
 El código está en `fuente/`. Los enlaces de "Voces de Formosa" están en la lista `VOCES` de `app.js`.

@@ -41,7 +41,7 @@ export async function loadFlow(){let ok=0;await Promise.all(FLOW.map(async f=>{t
 export async function loadWeather(){try{const j=await get(`https://api.open-meteo.com/v1/forecast?latitude=${LOC.map(l=>l.la)}&longitude=${LOC.map(l=>l.lo)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&forecast_days=15&timezone=America%2FArgentina%2FCordoba`);
  W.now=j.map(o=>({c:o.current,d:o.daily}));W.at=Date.now();status.clima='ok';save()}catch(e){status.clima=W.now?'guardado':'error'}}
 export async function loadModels(i){const l=LOC[i];const out={};W.modelsFor=null;await Promise.all(MODELS.map(async([m])=>{try{const j=await get(`https://api.open-meteo.com/v1/forecast?latitude=${l.la}&longitude=${l.lo}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=15&timezone=America%2FArgentina%2FCordoba&models=${m}`);out[m]=j.daily}catch(e){}}));
- W.models=out;W.modelsFor=i;const n=Object.keys(out).length;status.modelos=n===6?'ok':n?'parcial':'error'}
+ try{const j=await get(`https://api.open-meteo.com/v1/forecast?latitude=${l.la}&longitude=${l.lo}&hourly=temperature_2m,precipitation_probability,precipitation&forecast_days=15&timezone=America%2FArgentina%2FCordoba`);W.hour=j.hourly}catch(e){W.hour=null}W.models=out;W.modelsFor=i;const n=Object.keys(out).length;status.modelos=n===6?'ok':n?'parcial':'error'}
 export const wmo=c=>c==null?'sin dato':c===0?'despejado':c<3?'algo nublado':c===3?'nublado':c<50?'con niebla':c<58?'con llovizna':c<68?'con lluvia':c<78?'con aguanieve':c<83?'con chaparrones':c<95?'con chaparrones fuertes':'con tormenta';
 export const icon=(c,d=1)=>c==null?'·':c===0?(d?'☀️':'🌙'):c<3?'⛅':c===3?'☁️':c<50?'🌫️':c<83?'🌧️':'⛈️';
 export const lvl=s=>{const a=s.s[s.s.length-1],p=s.s[s.s.length-2];
@@ -56,3 +56,23 @@ export const VB=r=>r.past===r.next?{sube:'sube y seguiría subiendo',baja:'baja 
 export const dateAt=i=>day(i);
 export const dow=(s)=>['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][new Date(s+'T12:00').getDay()];
 export const longd=i=>{const s=day(i);const[y,m,d]=s.split('-');return i===0?'hoy':i===1?'mañana':`el ${dow(s)} ${+d}`};
+
+// Estado de ánimo del sapo según el tiempo real del lugar
+export function animo(i){const w=W.now&&W.now[i];if(!w)return'feliz';const c=w.c,t=c.temperature_2m,a=c.apparent_temperature,k=c.weather_code;const h=+new Date().toLocaleString('en-GB',{timeZone:'America/Argentina/Cordoba',hour:'2-digit',hour12:false})%24;
+ if(k>=95)return'tormenta';if(k>=50)return'lluvia';if(t>=38||a>=40)return'calorazo';if(t>=32||a>=35)return'calor';if(t<=14)return'frio';if(c.wind_gusts_10m>=50)return'viento';if(k>=45)return'niebla';if(h>=1&&h<5)return'sueno';return'feliz'}
+export const DICHO={tormenta:'¡Qué tormenta! Me agarro fuerte del camalote.',lluvia:'¡Está lloviendo! Abro mi paraguas de camalote.',calorazo:'¡Uf, qué calorazo! Me derrito.',calor:'¡Qué calor! Un tereré bien frío, por favor.',frio:'¡Brrr, qué frío! Me puse la bufanda.',viento:'¡Agarrate, que hay mucho viento!',niebla:'No se ve ni la punta de mi lengua.',sueno:'Está lindo para dormir.',feliz:'¡Qué lindo está!'};
+
+// Fechas con nombre. Las que dependen de la Pascua se calculan para cualquier año.
+const pad=n=>String(n).padStart(2,'0');const isoD=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function pascua(y){const a=y%19,b=y/100|0,c=y%100,d=b>>2,e=b%4,f=(b+8)/25|0,g=(b-f+1)/3|0,h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114;return new Date(y,(n/31|0)-1,n%31+1,12)}
+const mas=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+const FE=[[/ (ano nuevo|primero de enero|1ro de enero) /,'Año Nuevo',y=>new Date(y,0,1,12)],[/ (fin de ano|nochevieja|ultimo dia del ano|despedida del ano) /,'el último día del año',y=>new Date(y,11,31,12)],[/ reyes /,'el Día de Reyes',y=>new Date(y,0,6,12)],[/ nochebuena /,'Nochebuena',y=>new Date(y,11,24,12)],[/ navidad /,'Navidad',y=>new Date(y,11,25,12)],[/ carnaval(es)? /,'Carnaval',y=>mas(pascua(y),-48)],[/ viernes santo /,'el Viernes Santo',y=>mas(pascua(y),-2)],[/ (domingo de )?pascuas? /,'el Domingo de Pascua',y=>pascua(y)],[/ (semana santa|jueves santo) /,'el Jueves Santo',y=>mas(pascua(y),-3)],[/ dia del trabajador /,'el Día del Trabajador',y=>new Date(y,4,1,12)]];
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+export const largo=s=>{const[y,m,d]=s.split('-');return`${new Date(s+'T12:00').toLocaleDateString('es-AR',{weekday:'long'})} ${+d} de ${MES[m-1]} de ${y}`};
+const falta=s=>Math.round((new Date(s+'T12:00')-new Date(day(0)+'T12:00'))/864e5);
+// Devuelve {iso, n: nombre, f: días que faltan} para una fiesta o una fecha dicha con día y mes
+export function fecha(q){const s=' '+norm(q)+' ';const hoy=day(0),Y=+hoy.slice(0,4);for(const[r,n,f]of FE)if(r.test(s)){let d=isoD(f(Y));if(d<hoy)d=isoD(f(Y+1));return{iso:d,n,f:falta(d)}}
+ let m=s.match(new RegExp(`(\\d{1,2}|primero) (?:de |del )?(${MES.join('|')})(?: (?:de |del )?(\\d{4}))?`));if(m){const d=m[1]==='primero'?1:+m[1],k=MES.indexOf(m[2]);let y=m[3]?+m[3]:Y;let x=isoD(new Date(y,k,d,12));if(!m[3]&&x<hoy)x=isoD(new Date(y+1,k,d,12));return{iso:x,n:'',f:falta(x)}}
+ m=s.match(/ (?:el|dia|del) (?:dia )?(\d{1,2}) /);if(m&&+m[1]>=1&&+m[1]<=31&&!/ (dias|grados|metros|horas) /.test(s.slice(m.index+m[0].length-1,m.index+m[0].length+8))){for(let i=0;i<62;i++){const x=day(i);if(+x.slice(8)===+m[1])return{iso:x,n:'',f:i}}}return null}
+export const parte=(q)=>{const s=' '+norm(q)+' ';if(/ (a|por|de|esta) la madrugada | madrugada /.test(s))return[0,6,'a la madrugada'];if(/ (a|por|de) la manana | temprano | esta manana /.test(s))return[6,12,'a la mañana'];if(/ siesta /.test(s))return[12,17,'a la siesta'];if(/ (la|esta) tarde | tardecita /.test(s))return[13,20,'a la tarde'];if(/ (la|esta) noche | nochecita /.test(s))return[20,24,'a la noche'];return null};
+export function franja(i,d,p){const h=W.hour;if(!h||W.modelsFor!==i)return null;const a=d*24+p[0],b=d*24+p[1];const pr=h.precipitation_probability.slice(a,b).filter(v=>v!=null),t=h.temperature_2m.slice(a,b).filter(v=>v!=null),mm=h.precipitation.slice(a,b).reduce((x,y)=>x+(y||0),0);return t.length?{pr:pr.length?Math.max(...pr):null,lo:Math.min(...t),hi:Math.max(...t),mm}:null}

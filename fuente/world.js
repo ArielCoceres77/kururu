@@ -1,5 +1,5 @@
 import * as T from 'three';import{OrbitControls}from'three/examples/jsm/controls/OrbitControls.js';import{RoomEnvironment}from'three/examples/jsm/environments/RoomEnvironment.js';
-import G from './geo.json';import{makeFrog}from'./frog.js';import{LOC,ST,FLOW,W,lvl,flow,fm}from'./data.js';
+import G from './geo.json';import{makeFrog}from'./frog.js';import{LOC,ST,FLOW,W,lvl,flow,fm,animo}from'./data.js';import{lugar,tirar}from'./lugares.js';
 const S=2.05,X=lo=>(lo+59.95)*S*.905,Z=la=>-(la+24.75)*S,V=(lo,la,y=0)=>new T.Vector3(X(lo),y,Z(la));
 const HERO=new T.Vector3(0,0,15);
 export function makeWorld(cv,onPick){
@@ -22,9 +22,9 @@ export function makeWorld(cv,onPick){
  }`}));water.rotation.x=-Math.PI/2;water.position.y=-.02;sc.add(water);
  // provincia
  const prov=new T.Group();prov.position.y=.12;sc.add(prov);const H=.34;
- const tones=['#6f8a3e','#839a48','#5f7d3a','#94a052','#74903f','#5b7a41','#8a9446','#6b8642','#7f8f4a'];const deps=[];
+ const lines=[],rivM=[];const tones=['#6f8a3e','#839a48','#5f7d3a','#94a052','#74903f','#5b7a41','#8a9446','#6b8642','#7f8f4a'];const deps=[];
  G.d.forEach((d,i)=>{const s=new T.Shape(d.p.map(([a,b])=>new T.Vector2(X(a),-Z(b))));const g=new T.ExtrudeGeometry(s,{depth:H,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new T.Mesh(g,[new T.MeshStandardMaterial({color:tones[i%9],roughness:.95}),new T.MeshStandardMaterial({color:'#6b4526',roughness:1})]);prov.add(m);deps.push(m);
-  prov.add(new T.Line(new T.BufferGeometry().setFromPoints(d.p.map(([a,b])=>V(a,b,H+.012))),new T.LineBasicMaterial({color:'#f5e2b0',transparent:true,opacity:.5})))});
+  const ln=new T.Line(new T.BufferGeometry().setFromPoints(d.p.map(([a,b])=>V(a,b,H+.012))),new T.LineBasicMaterial({color:'#f5e2b0',transparent:true,opacity:.5}));prov.add(ln);lines.push(ln)});
  // monte: palmeras caranday
  const pg=new T.CylinderGeometry(.016,.022,.3,5);pg.translate(0,.15,0);const cg=new T.IcosahedronGeometry(.075,0);cg.scale(1,.8,1);cg.translate(0,.33,0);
  const inside=(lo,la)=>{let c=false;const b=G.b;for(let i=0,j=b.length-1;i<b.length;j=i++){if((b[i][1]>la)!=(b[j][1]>la)&&lo<(b[j][0]-b[i][0])*(la-b[i][1])/(b[j][1]-b[i][1])+b[i][0])c=!c}return c};
@@ -32,7 +32,7 @@ export function makeWorld(cv,onPick){
  // ríos
  const n=G.b.length,sl=(a,b)=>{const o=[];for(let i=a;i!==b;i=(i+1)%n)o.push(G.b[i]);o.push(G.b[b]);return o};
  const riv={};const mk=(name,pts,col)=>{const c=new T.CatmullRomCurve3(pts.filter((_,i)=>i%4===0||i===pts.length-1).map(([a,b])=>V(a,b,.3)));const g=new T.TubeGeometry(c,Math.min(420,pts.length*2),.075,7);g.scale(1,1,1);const u={t:{value:0},c:{value:new T.Color(col)},h:{value:0},w:{value:1}};
-  const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:u,vertexShader:'uniform float w;varying vec2 q;void main(){q=uv;vec3 p=position+normal*(.075*(w-1.));gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',fragmentShader:'uniform float t,h;uniform vec3 c;varying vec2 q;void main(){float f=.5+.5*sin(q.x*70.-t*3.2);f=f*f*f;vec3 k=c*(.85+.3*f)+f*.09+h*(.25+.25*sin(t*5.))*vec3(1.,.25,.1);gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n}'}));prov.add(m);riv[name]=u;return c};
+  const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:u,vertexShader:'uniform float w;varying vec2 q;void main(){q=uv;vec3 p=position+normal*(.075*(w-1.));gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',fragmentShader:'uniform float t,h;uniform vec3 c;varying vec2 q;void main(){float f=.5+.5*sin(q.x*70.-t*3.2);f=f*f*f;vec3 k=c*(.85+.3*f)+f*.09+h*(.25+.25*sin(t*5.))*vec3(1.,.25,.1);gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n}'}));prov.add(m);rivM.push(m);riv[name]=u;return c};
  const cP=mk('Paraguay',sl(G.i.conf,G.i.boca),'#2f9fc4');mk('Bermejo',sl(G.i.boca,G.i.SO).reverse(),'#d9823b');mk('Pilcomayo',sl(G.i.NO,G.i.conf),'#c9a266');
  // etiquetas
  function label(){const c=document.createElement('canvas');c.width=512;c.height=128;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthTest:false,fog:false}));s.scale.set(3.1,.775,1);s.renderOrder=5;s.userData={c,t};return s}
@@ -57,7 +57,7 @@ export function makeWorld(cv,onPick){
  const pc=document.createElement('canvas');pc.width=pc.height=128;const px=pc.getContext('2d');const g2=px.createRadialGradient(64,64,4,64,64,64);g2.addColorStop(0,'rgba(255,255,255,.9)');g2.addColorStop(.5,'rgba(255,255,255,.4)');g2.addColorStop(1,'rgba(255,255,255,0)');px.fillStyle=g2;px.fillRect(0,0,128,128);const pt=new T.CanvasTexture(pc);const cm=new T.SpriteMaterial({map:pt,transparent:true,depthWrite:false,fog:false,opacity:.5});const clouds=new T.Group();for(let i=0;i<13;i++){const g=new T.Group();for(let j=0;j<4;j++){const s=new T.Sprite(cm);s.position.set((j-1.5)*4+Math.random()*2,Math.random()*1.8,Math.random()*2);const z=6+Math.random()*5;s.scale.set(z,z*.6,1);g.add(s)}g.position.set(-55+Math.random()*110,13+Math.random()*13,-52+Math.random()*24);clouds.add(g)}sc.add(clouds);
  const NR2=700,rp=new Float32Array(NR2*6),rs=[];for(let i=0;i<NR2;i++)rs.push([(Math.random()-.5)*22,Math.random()*14,(Math.random()-.5)*22,11+Math.random()*6]);const rgeo=new T.BufferGeometry();rgeo.setAttribute('position',new T.BufferAttribute(rp,3));const rain=new T.LineSegments(rgeo,new T.LineBasicMaterial({color:'#cfe8ea',transparent:true,opacity:.42}));rain.frustumCulled=false;sc.add(rain);
  const fp=[];for(let i=0;i<60;i++)fp.push((Math.random()-.5)*13,.4+Math.random()*3.4,HERO.z-5+Math.random()*8);const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(fp,3));const fly=new T.Points(fg,new T.PointsMaterial({color:'#ffd35a',size:.13,map:pt,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));sc.add(fly);
- const st={rain:0,cloud:.3,storm:false,view:'hero',flash:0,nb:3,t:0};
+ let set=null,born=null,deck=0;const st={rain:0,cloud:.3,storm:false,view:'hero',flash:0,nb:3,t:0};
  const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t);
  function setSky(code,isDay,cl){const h=+new Date().toLocaleString('en-GB',{timeZone:'America/Argentina/Cordoba',hour:'2-digit',hour12:false})%24;const d=isDay==null?(h>=6&&h<20):!!isDay;const dusk=(h>=18&&h<21)||(h>=5&&h<7);
   const wet=code>=50;st.rain=code>=95?1:code>=80?.75:code>=60?.7:code>=50?.35:0;st.storm=code>=95;st.cloud=cl==null?.25:cl/100;const g=wet?.75:st.cloud*.4;
@@ -68,12 +68,19 @@ export function makeWorld(cv,onPick){
  function data(sel){selI=sel;pins.forEach((p,i)=>{const w=W.now&&W.now[i],on=i===sel;const show=on||BIG.includes(LOC[i].n);p.show=show;draw(p.lb,LOC[i].n+(w?` ${Math.round(w.c.temperature_2m)}°`:''),on?'#2a1b12':'#f5e9cf',on?'#f2b021':null,on);const q=w?w.c.temperature_2m:null;p.d.material.color.set(q==null?'#f5e9cf':q>=38?'#e4483a':q>=30?'#f2902b':q>=22?'#f2d06a':'#7cc4c9');p.d.scale.setScalar(on?1.7:1);p.lb.renderOrder=on?9:5});
   let worst=0;gauges.forEach(g=>{const l=lvl(g.s);worst=Math.max(worst,l.st);const h=Math.max(.05,Math.min(11.8,l.v)/12*2);g.col.scale.y=h;g.col.position.y=h/2;const c=['#2f9fc4','#f2b021','#e4483a'][l.st];g.col.material.color.set(c);g.col.material.emissive.set(c);draw(g.lb,fm(l.v)+' m',l.st===1?'#2a1b12':'#fff',c,true)});
   riv.Paraguay.h.value=worst===2?1:worst*.4;riv.Paraguay.w.value=1+worst*.45;FLOW.forEach(f=>{const x=flow(f);riv[f.k].w.value=x&&x.next==='sube'?1.45:1});
-  const w=W.now&&W.now[sel];setSky(w?w.c.weather_code:0,w?w.c.is_day:null,w?w.c.cloud_cover:null)}
+  const w=W.now&&W.now[sel];frog.ani=animo(sel);setSky(w?w.c.weather_code:0,w?w.c.is_day:null,w?w.c.cloud_cover:null)}
  // cámara y vistas
  let tw=null,jump=null;const asp=()=>innerWidth/innerHeight;
- function pose(v){const a=asp();if(v==='hero'){const d=a<.75?11.4:a<1.2?9:8.6;return[new T.Vector3(1.2,2.7,HERO.z+d),new T.Vector3(0,a<.75?1.2:1.35,HERO.z)]}
+ function pose(v){const a=asp();if(v==='place'){const d=a<.75?15.4:11.5;return[new T.Vector3(.7,3.7,HERO.z+d),new T.Vector3(0,a<.75?1.25:1.9,HERO.z-1)]}if(v==='hero'){const u=/lluvia|tormenta/.test(frog.ani)?1:0,d=(a<.75?11.4:a<1.2?9:8.6)+u*1.7;return[new T.Vector3(1.2,2.7,HERO.z+d),new T.Vector3(0,(a<.75?1.2:1.35)+u*.35,HERO.z)]}
   const d=a<.75?13.2/a:13.5;const tg=new T.Vector3(.45,0,a<.75?1.2:.6);return[new T.Vector3(.45,d*.84,tg.z+d*.55),tg]}
- function go(v){st.view=v;const[p,t]=pose(v);tw={a:cam.position.clone(),b:p,c:ctl.target.clone(),d:t,k:0};ctl.enabled=false;hop(v==='hero'?-1:selI);ctl.minDistance=v==='hero'?6:5;ctl.maxDistance=v==='hero'?15:46}
+ function go(v){if(v!=='place'&&set)clear();st.view=v;const[p,t]=pose(v);tw={a:cam.position.clone(),b:p,c:ctl.target.clone(),d:t,k:0};ctl.enabled=false;hop(v==='hero'?-1:selI);ctl.minDistance=v==='hero'?6:5;ctl.maxDistance=v==='hero'?15:46}
+ function clear(){if(set){sc.remove(set);tirar(set);set=null}for(const o of[nest,r1,r2,fl,prov])o.visible=true}
+ // entra al escenario de una localidad; el sapo cae desde arriba
+ function place(i,drop=true){clear();set=lugar(LOC[i].n);set.position.copy(HERO);sc.add(set);for(const o of[nest,r1,r2,fl,prov])o.visible=false;st.view='place';deck=set.userData.y;tw=null;ctl.enabled=true;ctl.minDistance=6;ctl.maxDistance=20;const[p,t]=pose('place');cam.position.copy(p);ctl.target.copy(t);const b=new T.Vector3(0,deck,HERO.z+2.5);jump={a:b.clone().setY(drop?7:deck),b,s0:.66,s1:.66,k:0,h:0,fall:1};data(i)}
+ // el mapa nace: cada departamento sube desde el agua
+ function birth(){born=0;[t1,t2,...rivM,...lines].forEach(o=>o.visible=false);pins.forEach(p=>p.g.visible=false);gauges.forEach(g=>g.g.visible=false);deps.forEach(d=>{d.position.y=-1.4;d.scale.y=.02})}
+ function late(i){const n={'Ramón Lista':'Ramon Lista','Pirané':'Pirane','Pilagás':'Pilagas','Laishí':'Laishi'}[LOC[i].d]||LOC[i].d;const k=G.d.findIndex(d=>d.n===n);if(k>=0)st.lat=[deps[k],lines[k],.7]}
+ function zoom(i){const v=V(LOC[i].lo,LOC[i].la,H+.12);tw={a:cam.position.clone(),b:v.clone().add(new T.Vector3(.4,2.6,3.6)),c:ctl.target.clone(),d:v.clone().add(new T.Vector3(0,.4,0)),k:0};ctl.enabled=false}
  function hop(i){const map=i>=0;const b=map?V(LOC[i].lo,LOC[i].la,H+.12):HERO.clone().setY(.12);jump={a:frog.g.position.clone(),b,s0:frog.g.scale.x,s1:map?.36:1,k:0,h:map?1.6:3}}
  const rc=new T.Raycaster(),mp=new T.Vector2();let dn=null;cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);cv.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>9)return;mp.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);rc.setFromCamera(mp,cam);
   if(rc.intersectObject(frog.g,true).length)return onPick('frog');if(st.view!=='map')return;let best=-1,bd=46;const v=new T.Vector3();pins.forEach((p,i)=>{p.g.getWorldPosition(v);v.project(cam);const d=Math.hypot((v.x+1)/2*innerWidth-e.clientX,(1-v.y)/2*innerHeight-e.clientY);if(d<bd){bd=d;best=i}});if(best>=0)onPick(best)});
@@ -81,14 +88,17 @@ export function makeWorld(cv,onPick){
  const ez=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;let slow=0,fr=0;
  function step(dt){st.t+=dt;const t=st.t;wu.t.value=t;for(const n in riv)riv[n].t.value=t;
   if(tw){tw.k=Math.min(1,tw.k+dt/1.7);const e=ez(tw.k);cam.position.lerpVectors(tw.a,tw.b,e);ctl.target.lerpVectors(tw.c,tw.d,e);if(tw.k===1){tw=null;ctl.enabled=true}}
-  if(jump){jump.k=Math.min(1,jump.k+dt/1.25);const e=jump.k;frog.g.position.lerpVectors(jump.a,jump.b,e);frog.g.position.y+=Math.sin(e*Math.PI)*jump.h;frog.g.scale.setScalar(jump.s0+(jump.s1-jump.s0)*e);if(e===1)jump=null}else if(st.view==='hero')frog.g.position.y=.12+Math.sin(t*1.1)*.025;
-  nest.position.y=Math.sin(t*1.1)*.025;frog.g.rotation.y=st.view==='hero'?.12:Math.atan2(cam.position.x-frog.g.position.x,cam.position.z-frog.g.position.z);
+  if(born!=null){born+=dt;let all=true;deps.forEach((d,i)=>{const k=Math.min(1,Math.max(0,(born-.35-i*.24)/.7));if(k<1)all=false;const q=k===0?0:1+2.4*Math.pow(k-1,3)+1.4*Math.pow(k-1,2);d.position.y=-1.4*(1-q);d.scale.y=Math.max(.02,q);lines[i].visible=k===1});if(all){born=null;[t1,t2,...rivM].forEach(o=>o.visible=true);pins.forEach(p=>p.g.visible=true)}}
+  if(jump){jump.k=Math.min(1,jump.k+dt/(jump.fall?.75:1.25));let e=jump.k;if(jump.fall)e=e*e;frog.g.position.lerpVectors(jump.a,jump.b,e);frog.g.position.y+=Math.sin(e*Math.PI)*jump.h;frog.g.scale.setScalar(jump.s0+(jump.s1-jump.s0)*e);if(jump.k===1){if(jump.fall)st.sq=.45;jump=null}}else if(st.view==='hero')frog.g.position.y=.12+Math.sin(t*1.1)*.025;
+  st.sq=Math.max(0,(st.sq||0)-dt);{const q=Math.sin(st.sq/.45*Math.PI)*.16;if(!jump&&st.view==='place')frog.g.scale.set(.66*(1+q),.66*(1-q*1.4),.66*(1+q))}
+  if(st.lat){const L=st.lat;L[2]-=dt;const q=Math.max(0,L[2])/.7;L[0].position.y=-Math.sin(q*Math.PI*2)*.12*q;if(L[2]<=0){L[0].position.y=0;st.lat=null}}
+  nest.position.y=Math.sin(t*1.1)*.025;if(!jump)frog.g.position.y=(st.view==='hero'?.12+Math.sin(t*1.1)*.025:st.view==='place'?deck:frog.g.position.y)+(st.view==='map'?0:(frog.lift||0)*frog.g.scale.x);frog.g.rotation.y=st.view!=='map'?.08+(frog.turn||0):Math.atan2(cam.position.x-frog.g.position.x,cam.position.z-frog.g.position.z);
   frog.update(dt,t);ctl.update();clouds.children.forEach((c,i)=>{c.position.x+=dt*(.25+i*.02);if(c.position.x>60)c.position.x=-60});
-  if(rain.visible){const o=ctl.target;for(let i=0;i<NR2*st.rain;i++){const q=rs[i];q[1]-=q[3]*dt;if(q[1]<0)q[1]+=14;const j=i*6;rp[j]=rp[j+3]=o.x+q[0];rp[j+3]+=.05;rp[j+1]=q[1];rp[j+4]=q[1]+.42;rp[j+2]=rp[j+5]=o.z+q[2]}rgeo.attributes.position.needsUpdate=true}
+  if(rain.visible){const o=ctl.target;for(let i=0;i<NR2*st.rain;i++){const q=rs[i];q[1]-=q[3]*dt;if(q[1]<0)q[1]+=14;if(frog.umb>.5){const s=frog.g.scale.x,dx=o.x+q[0]-frog.g.position.x-.4*s,dz=o.z+q[2]-frog.g.position.z;if(q[1]<frog.g.position.y+3.6*s&&dx*dx+dz*dz<3*s*s)q[1]+=14-frog.g.position.y-3.5*s}const j=i*6;rp[j]=rp[j+3]=o.x+q[0];rp[j+3]+=.05;rp[j+1]=q[1];rp[j+4]=q[1]+.42;rp[j+2]=rp[j+5]=o.z+q[2]}rgeo.attributes.position.needsUpdate=true}
   if(fly.visible){fly.material.opacity=.55+.45*Math.sin(t*2.2);fly.position.y=Math.sin(t*.6)*.2}
   if(st.storm){st.nb-=dt;if(st.nb<0){st.nb=4+Math.random()*7;st.flash=.55;onPick('trueno')}}st.flash=Math.max(0,st.flash-dt*1.6);sky.material.uniforms.f.value=st.flash;
-  const mv=st.view==='map';pins.forEach(p=>{p.lb.visible=mv&&p.show;p.lb.position.y=.62});gauges.forEach(g=>g.g.visible=mv);pins[selI].lb.position.y=1.75;
+  const mv=st.view==='map';pins.forEach(p=>{p.lb.visible=mv&&p.show;p.lb.position.y=.62});gauges.forEach(g=>g.g.visible=mv&&born==null);pins[selI].lb.position.y=1.75;
   r.render(sc,cam);
   fr++;slow+=dt;if(fr===70){if(slow/70>.036&&pr>.8){pr=Math.max(.8,pr*.82);r.setPixelRatio(pr);r.setSize(innerWidth,innerHeight,false)}fr=0;slow=0}}
  size();data(0);{const[p,t]=pose('hero');cam.position.copy(p);ctl.target.copy(t);ctl.minDistance=6;ctl.maxDistance=15}
- return{step,go,hop,data,frog,st,setSky,cam,ctl,r,sc}}
+ return{step,go,hop,late,place,birth,zoom,clear,data,frog,st,setSky,cam,ctl,r,sc}}

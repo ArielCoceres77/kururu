@@ -14,12 +14,13 @@ La app lee `inundacion.json` cada vez que se abre. Para actualizar los barrios *
 
 ## Campos
 - `medidas`: alturas por estación, `["AAAA-MM-DDTHH:MM", metros]`, en orden. `57` es Formosa y `55` es Puerto Pilcomayo (Clorinda). Se cargan si el INA está atrasado. Se dejan las últimas 4.
-- `barrios`: `n` nombre; `c` categoría (`agua` río o riacho, `lluvia`, `borde` junto a la defensa, `alto`, `fuera` del anillo); `p` latitud y longitud; `aprox` y `pn` si el punto es aproximado; `f` fecha; `t` texto; `s` fuente; `u` enlace. Un barrio puede pasar de `borde`, `alto` o `fuera` a `agua` o `lluvia`: ahí hay que sumarle `f`, `t`, `s` y `u`. No se inventan puntos.
+- `barrios`: `n` nombre; `c` categoría (`agua` río o riacho, `lluvia`, `borde` junto a la defensa, `alto`, `fuera` del anillo); `p` latitud y longitud; `aprox` y `pn` si el punto es aproximado; `f` fecha; `t` texto; `s` fuente; `u` enlace. Un barrio puede pasar de `borde`, `alto` o `fuera` a `agua` o `lluvia`: ahí hay que sumarle `f`, `t`, `s` y `u`. No se inventan puntos. Un texto con fecha de más de 90 días se muestra como antecedente.
 - `lugares`: Clorinda, Herradura y otros, con `f`, `t`, `s` y `u`.
 - `centros`: dónde hay centros de evacuados y cómo confirmarlo.
 - `parana`: con esto Kururú responde cuándo baja el Paraná y cuándo podría correr mejor el Paraguay. La medición y el pronóstico corto los pide sola la app; acá va lo que no está en esos datos.
   - `largo`: última altura que el INA prevé a varias semanas para Corrientes (`id` 19) o Barranqueras (`id` 20): `f` fecha en que se informó, `hasta` día previsto, `v` metros, `s` fuente, `u` enlace. La app deja de usarla a los 14 días. Si no hay una nueva, no se toca; no se calcula ni se estima.
   - `informe`: qué dice el reporte diario del INA sobre el Paraná en Corrientes: `f`, `t` una frase corta en palabras propias, que empiece con un verbo, y `u`.
+- `cuenca`: el río Paraguay de norte a sur, para explicar de dónde viene el agua. Sale de la tabla diaria de Meteorología de Paraguay (https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php). `f` es la fecha más nueva de la lista; cada fila de `l` es `[puerto, zona, "AAAA-MM-DD", metros, cambio en cm]`. No se cambian los nombres, la zona ni el orden: solo fecha, metros y centímetros. Si un puerto no se actualizó, queda con su fecha vieja. Clorinda, Formosa y Corrientes no van acá, porque la app los pide sola.
 - `prono`: último pronóstico del INA, `[fecha, bajo, medio, alto]`. Es un respaldo; la app pide el vigente sola.
 - `fotos`: fotos de la NASA con fecha: `f`, `capa` (`HLS_S30_…` Sentinel-2 o `HLS_L30_…` Landsat, con `Nadir_BRDF_Adjusted_Reflectance`), `rio` altura de ese día, `t` aclaración corta. Solo si se ve la ciudad y hay pocas nubes. Como máximo 4. Las del 18/12 y 23/12/2026 ya vienen dentro de la app: no se repiten.
 

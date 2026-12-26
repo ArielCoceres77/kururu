@@ -20,6 +20,10 @@ if P.get('largo'):
     L=P['largo'];ok(re.match(D,L['f']) and re.match(D,L['hasta']) and L['id'] in(19,20) and 4<L['v']<11 and L['s'] and L['u'].startswith('https://'),'parana.largo')
 if P.get('informe'):
     L=P['informe'];ok(re.match(D,L['f']) and L['t'] and L['u'].startswith('https://'),'parana.informe')
+C=j.get('cuenca')
+if C:
+    ok(re.match(D,C['f']) and C['s'] and C['u'].startswith('https://'),'cuenca');ok('Asunción' in [x[0] for x in C['l']],'cuenca sin Asunción')
+    for n,z,f,v,d in C['l']:ok(n and z and re.match(D,f) and f<=C['f'] and -2<v<13 and isinstance(d,int) and abs(d)<100,'cuenca: '+n)
 ok('—' not in a,'hay rayas largas');ok('<' not in a,'hay etiquetas HTML')
 if E:print('\n'.join(E));sys.exit(1)
 print('OK',j['fecha'],j['hora'],len(j['barrios']),'barrios')

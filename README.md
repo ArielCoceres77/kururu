@@ -55,9 +55,17 @@ Eso vuelve a crear `index.html`.
 
 ## Inundación
 
-El botón «Inundación» abre un instructivo 3D de ocho pasos sobre la ciudad de Formosa: altura de hoy, comparación con 1983 y 2016, defensa, bombas y lluvia, barrios, causas, proyección día por día y qué hacer. Suma otros lugares (Clorinda, Herradura, Banco Payaguá y más) y la imagen satelital de inundación de la NASA.
+El botón «Inundación» abre un instructivo 3D de nueve pasos sobre la ciudad de Formosa: altura de hoy, comparación con 1983 y 2016, defensa, bombas y lluvia, barrios, causas, proyección día por día y qué hacer. Suma otros lugares (Clorinda, Herradura, Banco Payaguá y más) y la imagen satelital de inundación de la NASA.
 
 **Se actualiza solo:** altura y pronóstico del INA, lluvia (Open-Meteo) e imagen VIIRS de la NASA.
+
+**Simulador «¿Hasta dónde llega el agua?»:** sube o baja el río entre 6 y 13 metros, con o sin la defensa. El agua avanza desde el río solo hacia celdas vecinas más bajas (`sim` en `fuente/ciudad.js`). Es una cuenta simple: no incluye lluvia, olas ni filtraciones, y no es un pronóstico.
+
+**De dónde viene el agua:** el Paraguay desde Cáceres hasta Pilar, con datos de la Dirección de Meteorología e Hidrología de Paraguay (campo `cuenca`).
+
+**Lluvia:** lo caído y lo esperado en tres días (Open-Meteo), comparado con los 55 a 60 mm en dos a cuatro horas que informó la Municipalidad de Formosa en [El Monterizo](https://elmonterizo.com/formosa-se-blinda-ante-el-nino-los-7-kilometros-que-ya-limpiaron-y-el-limite-que-admiten).
+
+**Reconocimiento:** la idea del simulador, del recorrido del río y de la lluvia en tres días viene de [Crecida Formosa](https://crecida-formosa.vercel.app/), de Diego Nicolás Olmedo, Redimu Estudio. El código y los textos de Kururú son propios.
 
 **Barrios y localidades:** están en `inundacion.json`. Un asistente revisa las fuentes dos veces por día y carga solo lo que tiene fecha y fuente. Las reglas están en `ACTUALIZAR.md` y el control en `fuente/valida.py`.
 

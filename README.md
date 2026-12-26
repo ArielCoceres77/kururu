@@ -29,6 +29,12 @@ El botón "A los saltos" hace nacer el mapa y Kururú salta por la provincia. Ti
 
 El sapo cambia de ánimo con el tiempo real: tereré con más de 32 °C, abanico con más de 38 °C, paraguas de camalote si llueve, bufanda con 14 °C o menos.
 
+## Ríos y frases
+
+Tocar un río (en el mapa o en el panel Ríos) lleva a su escenario, con una regla que muestra si va a crecer o bajar. El Paraguay usa el pronóstico del INA; el Bermejo y el Pilcomayo, un modelo de caudal.
+
+Las frases del sapo están en `fuente/frases.js`: se puede sumar cualquiera a cada lista. No repite una hasta haberlas dicho todas.
+
 ## Cambiar la app
 
 El código está en `fuente/`. Los enlaces de "Voces de Formosa" están en la lista `VOCES` de `app.js`.

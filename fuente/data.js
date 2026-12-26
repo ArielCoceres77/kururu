@@ -1,4 +1,4 @@
-import LOC0 from './loc.json';
+import LOC0 from './loc.json';import INF0 from './inundacion.json';
 const fix={'Pirane':'Pirané','Pilagas':'Pilagás','Laishi':'Laishí','Ramon Lista':'Ramón Lista'};
 export const LOC=LOC0.map(l=>({n:l[0],la:l[1],lo:l[2],d:fix[l[3]]||l[3]}));
 export const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
@@ -22,6 +22,10 @@ export const FLOW=[
 export const MODELS=[['ecmwf_ifs025','ECMWF','Europa'],['gfs_seamless','GFS','Estados Unidos'],['icon_seamless','ICON','Alemania'],['gem_seamless','GEM','Canadá'],['meteofrance_seamless','Météo-France','Francia'],['ukmo_seamless','Met Office','Reino Unido']];
 export const W={now:null,at:0,models:{},modelsFor:null};
 export const status={ina:'espera',clima:'espera',caudal:'espera',modelos:'espera'};
+// Informe de inundación: se carga a mano (inundacion.json) y se vuelve a pedir al abrir, sin tocar el programa
+export let INF=INF0;const fi=o=>o.fecha+(o.hora||'');
+export function aplicaInf(){for(const id in INF.medidas){const s=TODOS.find(x=>x.id==id);if(!s)continue;for(const[t,v]of INF.medidas[id])if(t>s.s[s.s.length-1][0]){s.s=[...s.s,[t,v]];s.px=INF.medidasFuente}}for(const id of['57','55']){const s=TODOS.find(x=>x.id==id),q=INF.prono;if(q&&q[id]&&(!s.p||!s.p.r||(s.p.e||'')<q.e))s.p={r:q[id],e:q.e}}}
+export async function loadInf(){try{const j=await get('inundacion.json',9000);if(j&&j.barrios&&fi(j)>=fi(INF))INF=j}catch(e){}aplicaInf()}
 const LS='kururu1';
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify({now:W.now,at:W.at,st:TODOS.map(s=>({s:s.s,t:s.t,p:s.p})),fl:FLOW.map(f=>({q:f.q,t:f.t}))}))}catch(e){}};
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){W.now=j.now;W.at=j.at;j.st&&j.st.forEach((o,i)=>{if(TODOS[i]&&o.s&&o.s.length&&o.s[o.s.length-1][0]>=TODOS[i].s[TODOS[i].s.length-1][0])TODOS[i].s=o.s;if(o.p)TODOS[i].p=o.p});j.fl&&j.fl.forEach((o,i)=>Object.assign(FLOW[i],o))}}catch(e){}
@@ -40,7 +44,7 @@ export async function loadRivers(){let ok=0;await Promise.all(TODOS.map(prono));
  try{const j=await get(ina(88).replace('varId=2','varId=4'));const a=(j.data||[]).map(r=>[String(r.timestart).slice(0,10),parseFloat(r.valor)]).filter(r=>isFinite(r[1])).sort((a,b)=>a[0]<b[0]?-1:1);if(a.length)YA.s=a}catch(e){}
  await Promise.all(TODOS.map(async s=>{try{const j=await get(ina(s.id));const a=(j.data||[]).map(r=>[String(r.timestart).slice(0,16).replace(' ','T'),parseFloat(r.valor)]).filter(r=>isFinite(r[1])).sort((a,b)=>a[0]<b[0]?-1:1);if(a.length){s.s=a;s.saved=false;s.t=Date.now();ok++}}catch(e){}}));
  await Promise.all(QUIET.map(async s=>{try{const j=await get(ina(s.id));const a=(j.data||[]).map(r=>[String(r.timestart).slice(0,16).replace(' ','T'),parseFloat(r.valor)]).filter(r=>isFinite(r[1])).sort((a,b)=>a[0]<b[0]?-1:1);s.s=a.length?a:null}catch(e){s.s=null}}));
- status.ina=ok===TODOS.length?'ok':ok?'parcial':'error';save()}
+ aplicaInf();status.ina=ok===TODOS.length?'ok':ok?'parcial':'error';save()}
 export async function loadFlow(){let ok=0;await Promise.all(FLOW.map(async f=>{try{const la=[],lo=[];for(const a of[-.05,0,.05])for(const b of[-.05,0,.05]){la.push((f.la+a).toFixed(3));lo.push((f.lo+b).toFixed(3))}
  const j=await get(`https://flood-api.open-meteo.com/v1/flood?latitude=${la}&longitude=${lo}&daily=river_discharge&past_days=7&forecast_days=16`);
  let best=null,m=-1;(Array.isArray(j)?j:[j]).forEach(o=>{const v=o.daily.river_discharge;const x=Math.max(...v.filter(y=>y!=null));if(x>m){m=x;best=o}});
@@ -97,3 +101,5 @@ export const ESTUDIOS=[
  ['https://consensus.app/papers/details/w:6f58211b-8855-47b1-8218-17f82d0ef89f/?utm_source=claude_desktop','Camilloni y Barros, 2003. Journal of Hydrology','Unos dos tercios de las mayores crecidas en Corrientes ocurrieron con El Niño.'],
  ['https://consensus.app/papers/details/w:4f3e279a-816f-4df5-9e87-8b75d000835f/?utm_source=claude_desktop','Petry y otros, 2025. Communications Earth & Environment','El Niño aumenta más de 120 % la probabilidad de crecidas en la Cuenca del Plata.'],
  ['https://consensus.app/papers/details/w:a5cf85b3-b6f5-41c0-9146-72c6349acd4e/?utm_source=claude_desktop','Fleischmann y otros, 2020. Hydrological Sciences Journal','Reconstruye las grandes inundaciones de 1983, con el Paraguay alto durante meses.']];
+
+aplicaInf();

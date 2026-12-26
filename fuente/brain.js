@@ -1,5 +1,5 @@
-import{frase}from'./frases.js';import{LOC,ST,FLOW,QUIET,W,norm,wmo,lvl,flow,pron,fm,fd,VB,MODELS,dateAt,dow,longd,fecha,largo,parte,franja,animo,rioInfo,remanso,PA}from'./data.js';
-const m2=v=>{const c=Math.round(v*100),m=Math.floor(c/100),r=c%100;return r?`${m} metros con ${r} centímetros`:`${m} metros`};
+import{frase}from'./frases.js';import{LOC,ST,FLOW,QUIET,W,norm,wmo,lvl,flow,pron,fm,fd,VB,MODELS,dateAt,dow,longd,fecha,largo,parte,franja,animo,rioInfo,remanso,PA,INF}from'./data.js';
+export const m2=v=>{const c=Math.round(v*100),m=Math.floor(c/100),r=c%100;return r?`${m} metros con ${r} centímetros`:`${m} metros`};
 const viejo=a=>a<=0?'de hoy':a===1?'de ayer':`de hace ${a} días`;const cap=s=>s[0].toUpperCase()+s.slice(1);
 export function findPlace(q){const s=' '+norm(q)+' ';let b=-1,L=0;LOC.forEach((l,i)=>{const n=norm(l.n);if(s.includes(' '+n+' ')&&n.length>L){b=i;L=n.length}});
  if(b<0){const al=[['juarez','Ingeniero Juárez'],['lomitas','Las Lomitas'],['fontana','Comandante Fontana'],['laishi','San Francisco de Laishí'],['escolar','Villa Escolar'],['capital','Formosa'],['naineck','Laguna Naineck'],['tacaagle','Misión Tacaaglé'],['belgrano','General Belgrano'],['colorado','El Colorado'],['potrillo','El Potrillo'],['yema','Laguna Yema'],['estanislao','Estanislao del Campo'],['villafane','Mayor Villafañe'],['213','Villa Dos Trece'],['he he','Riacho He-Hé']];for(const[k,n]of al)if(s.includes(' '+k+' '))b=LOC.findIndex(l=>l.n===n)}return b}
@@ -44,6 +44,10 @@ const remCorto=()=>{const q=remanso();return!q.frena?'A esa altura casi no le fr
 export function remTxt(){const q=remanso();let t='El Paraná no toca Formosa, pero la afecta. El Paraguay desemboca en él, cerca de la Isla del Cerrito. Cuando el Paraná viene alto hace de tapón: el Paraguay no puede salir, se acumula y sube frente a Formosa. El INA lo llama efecto de remanso. ';t+=`Hoy el Paraná mide ${m2(q.a.l.v)} en Corrientes. ${remCorto()} `;return t+'El Bermejo y el Pilcomayo lo sienten solo cerca de su desembocadura, si el Paraguay está alto.'}
 export const rioSrc=n=>n==='Paraná'?`INA y Prefectura, medido el ${fd(lvl(PA[0]).when)}${pron(PA[0])?`. Pronóstico INA del ${fd(pron(PA[0]).e||dateAt(0))}`:''}`:n==='Paraguay'?stSrc(ST[1]):'GloFAS, modelo mundial';
 export const SAFE='Si estás en zona de riesgo, seguí a Defensa Civil, teléfono 103. No cruces agua en movimiento, ni a pie ni en auto.';
+// Barrios de la ciudad de Formosa: solo lo que está informado, con su fecha
+const COMUN=['centro','san martin','libertad y circuito cinco','independencia','san juan'];
+export function findBarrio(q){const s=' '+norm(q)+' ';return INF.barrios.find(b=>{const n=norm(b.n.replace(/ \(.*/,''));return s.includes(' '+n+' ')&&(s.includes(' barrio ')||!COMUN.includes(n))})}
+export const barTxt=b=>b.t?`${b.t} Es información del ${fd(b.f)}: puede haber cambiado.`:INF.textos[b.c][0];
 const has0=(s,a)=>a.some(x=>s.includes(x));
 export const isWeather=q=>!/^(hola )?(buen|buenas|buenos)( \w+)?$/.test(norm(q))&&(has0(norm(q),['llov','lluev','lluvia','tormenta','paraguas','manana','pronostico','semana','modelo','dias','lunes','martes','miercoles','jueves','viernes','sabado','domingo','enero','diciembre','carnaval','pascua','navidad','nochebuena','ano nuevo','fin de ano','asado','pesca','lavar la ropa','noche','tarde','madrugada','siesta','mas calor','mas caluroso','mas fresco','mas frio'])||!when(q).def);
 export function answer(q,sel){const s=norm(q);const p=findPlace(q);const i=p>=0?p:sel;const L=LOC[i];const has=(...a)=>has0(s,a);const R=(text,view,src,mood)=>({sel:p>=0?p:null,text,view:view||null,src:src||'',mood:mood||'ok'});

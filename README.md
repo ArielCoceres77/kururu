@@ -52,3 +52,13 @@ python3 build.py
 ```
 
 Eso vuelve a crear `index.html`.
+
+## Inundación
+
+El botón «Inundación» abre un instructivo 3D de ocho pasos sobre la ciudad de Formosa: altura de hoy, comparación con 1983 y 2016, defensa, bombas y lluvia, barrios, causas, proyección día por día y qué hacer. Suma otros lugares (Clorinda, Herradura, Banco Payaguá y más) y la imagen satelital de inundación de la NASA.
+
+**Se actualiza solo:** altura y pronóstico del INA, lluvia (Open-Meteo) e imagen VIIRS de la NASA.
+
+**Se actualiza a mano:** la situación de los barrios y localidades. Está en `inundacion.json`: se edita ese archivo, se cambia `fecha` y `hora`, y la app lo toma sin compilar nada. Cada dato lleva su fecha y su fuente. No cargar rumores.
+
+La maqueta (`fuente/ciudad.js`) es orientativa: el terraplén y las bombas siguen de forma aproximada el Plano 5 de la Ordenanza Municipal 6959, y el relieve tiene errores de unos dos metros. No sirve para saber si una casa se va a inundar.

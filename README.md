@@ -12,6 +12,8 @@ Versión de prueba. No es un servicio de emergencia: las alertas las emite el Se
 |---|---|---|
 | Altura del río Paraguay | INA y Prefectura Naval | Medición oficial |
 | Pronóstico de altura en Puerto Formosa y Puerto Pilcomayo | INA | Pronóstico oficial, se muestra como rango |
+| Altura y pronóstico del Paraná en Corrientes y Barranqueras | INA y Prefectura Naval | Medición y pronóstico oficial |
+| Caudal que larga Yacyretá | INA | Medición |
 | Caudal del Bermejo y el Pilcomayo | GloFAS, vía Open-Meteo | Estimación de un modelo |
 | Tiempo actual y pronóstico a 15 días | Open-Meteo | Modelos mundiales |
 | Comparación de lluvia | ECMWF, GFS, ICON, GEM, Météo-France, Met Office | Modelos mundiales |
@@ -28,6 +30,10 @@ Las localidades tienen coordenadas aproximadas.
 El botón "A los saltos" hace nacer el mapa y Kururú salta por la provincia. Tiene modo automático y modo manual. Cada localidad tiene su escenario en `fuente/lugares.js`; el orden está en `ORDEN`. Los escenarios son recreaciones, no réplicas exactas.
 
 El sapo cambia de ánimo con el tiempo real: tereré con más de 32 °C, abanico con más de 38 °C, paraguas de camalote si llueve, bufanda con 14 °C o menos.
+
+## El Paraná y Formosa
+
+El Paraná no toca la provincia, pero la afecta por el efecto de remanso: cuando viene alto, frena la salida del Paraguay y el agua se acumula frente a Formosa. La app lo explica en el panel Ríos, con los informes del INA y los estudios que lo respaldan (lista `ESTUDIOS` en `fuente/data.js`). Lo que se dice sobre el Bermejo y el Pilcomayo es una deducción hidráulica, y así figura.
 
 ## Ríos y frases
 

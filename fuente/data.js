@@ -8,7 +8,13 @@ export const ST=[
  {id:55,n:'Puerto Pilcomayo',zona:'Clorinda',rio:'Paraguay',la:-25.3667,lo:-57.65,al:5.35,ev:6,s:ser([6.39,6.55,6.86,7.03,7.2,7.53,7.73,7.94,8.09,8.39,8.66,8.83,8.99,9.13,9.24])},
  {id:57,n:'Puerto Formosa',zona:'Formosa capital',rio:'Paraguay',la:-26.1833,lo:-58.1833,al:7.8,ev:8.3,s:ser([6.6,6.74,6.9,7.08,7.27,7.54,7.77,8,8.2,8.56,8.78,9.06,9.3,9.54,9.76])},
  {id:58,n:'Puerto Bermejo',zona:'desembocadura, lado chaqueño',rio:'Paraguay',la:-26.9263,lo:-58.5062,al:6.5,ev:7,s:ser([5.7,5.8,5.87,5.98,6.06,6.45,6.63,6.75,6.93,7.31,7.52,7.72,7.86,8,8.13])}];
-ST.forEach(s=>{s.saved=true});
+// Río Paraná, aguas arriba y abajo de donde recibe al Paraguay
+export const PA=[
+ {id:19,n:'Corrientes',zona:'aguas abajo de la confluencia',rio:'Paraná',al:6.5,ev:7,s:ser([6.07,6.07,6.12,6.19,6.29,6.68,6.9,7.2,7.51,7.8,7.95,7.99,8.08,8.13,8.13])},
+ {id:20,n:'Barranqueras',zona:'Chaco',rio:'Paraná',al:6,ev:6.5,s:ser([5.98,5.97,5.99,6.11,6.3,6.56,6.75,7.04,7.31,7.58,7.7,7.78,7.85,7.9,7.91])},
+ {id:18,n:'Paso de la Patria',zona:'frente a la confluencia',rio:'Paraná',al:6.5,ev:7,s:ser([6.14,6.15,6.22,6.3,6.5,6.92,7.21,7.55,7.94,8.27,8.49,8.58,8.63,8.67,8.66])}];
+export const YA={n:'Yacyretá',s:ser([24900,25800,26800,27500,32600,38000,39700,39000,38400,37900,34800,37200,35900,36800,37100])};
+const TODOS=[...ST,...PA];TODOS.forEach(s=>{s.saved=true});
 export const QUIET=[{id:2046,n:'El Colorado',rio:'Bermejo'},{id:1978,n:'Misión La Paz',rio:'Pilcomayo'}];
 export const FLOW=[
  {k:'Bermejo',n:'Bermejo en El Colorado',la:-26.334,lo:-59.362,q:null},
@@ -17,23 +23,24 @@ export const MODELS=[['ecmwf_ifs025','ECMWF','Europa'],['gfs_seamless','GFS','Es
 export const W={now:null,at:0,models:{},modelsFor:null};
 export const status={ina:'espera',clima:'espera',caudal:'espera',modelos:'espera'};
 const LS='kururu1';
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify({now:W.now,at:W.at,st:ST.map(s=>({s:s.s,t:s.t,p:s.p})),fl:FLOW.map(f=>({q:f.q,t:f.t}))}))}catch(e){}};
-try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){W.now=j.now;W.at=j.at;j.st&&j.st.forEach((o,i)=>{if(o.s&&o.s.length&&o.s[o.s.length-1][0]>=ST[i].s[ST[i].s.length-1][0])ST[i].s=o.s;if(o.p)ST[i].p=o.p});j.fl&&j.fl.forEach((o,i)=>Object.assign(FLOW[i],o))}}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify({now:W.now,at:W.at,st:TODOS.map(s=>({s:s.s,t:s.t,p:s.p})),fl:FLOW.map(f=>({q:f.q,t:f.t}))}))}catch(e){}};
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){W.now=j.now;W.at=j.at;j.st&&j.st.forEach((o,i)=>{if(TODOS[i]&&o.s&&o.s.length&&o.s[o.s.length-1][0]>=TODOS[i].s[TODOS[i].s.length-1][0])TODOS[i].s=o.s;if(o.p)TODOS[i].p=o.p});j.fl&&j.fl.forEach((o,i)=>Object.assign(FLOW[i],o))}}catch(e){}
 async function get(u,ms=20000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 const iso=d=>d.toLocaleDateString('sv-SE',{timeZone:'America/Argentina/Cordoba'});
 const day=n=>iso(new Date(Date.now()+n*864e5));
 const ina=id=>`https://alerta.ina.gob.ar/pub/datos/datos&timeStart=${day(-15)}&timeEnd=${day(1)}&siteCode=${id}&varId=2&format=json`;
 // Pronóstico oficial de altura del INA. La API da 5 valores por día sin rotular: se muestran como rango (menor a mayor).
-const KNOWN={55:[1525,312],57:[3127,312]};
+const KNOWN={55:[1525,312],57:[3127,312],19:[1540,289],20:[3523,289]};
 const findSer=o=>{if(!o||typeof o!=='object')return null;if(o.seriesid&&o.calid)return o;for(const k in o){const r=findSer(o[k]);if(r)return r}return null};
 async function prono(s){if(!KNOWN[s.id])return;let k=KNOWN[s.id];try{const o=findSer((await get(`https://alerta.ina.gob.ar/pub/datos/seriesProno&siteCode=${s.id}&varId=2&format=json`)));if(o)k=[o.seriesid,o.calid]}catch(e){}
  try{const j=await get(`https://alerta.ina.gob.ar/pub/datos/datosProno&timeStart=${day(0)}&timeEnd=${day(16)}&seriesId=${k[0]}&calId=${k[1]}&siteCode=${s.id}&varId=2&format=json`);const m={};(j.data||[]).forEach(r=>{const v=parseFloat(r.valor),d=String(r.timestart).slice(0,10);if(isFinite(v))(m[d]=m[d]||[]).push(v)});
   const r=Object.keys(m).sort().map(d=>{const a=m[d].sort((x,y)=>x-y);return[d,a[0],a[a.length>>1],a[a.length-1]]});if(r.length)s.p={r,e:String((j.responseHeader||{}).forecastdate||'').slice(0,10)}}catch(e){}}
 export const pron=s=>{if(!s.p||!s.p.r)return null;const h=day(0);const r=s.p.r.filter(x=>x[0]>=h);if(!r.length)return null;return{r,e:s.p.e}};
-export async function loadRivers(){let ok=0;await Promise.all(ST.map(prono));
- await Promise.all(ST.map(async s=>{try{const j=await get(ina(s.id));const a=(j.data||[]).map(r=>[String(r.timestart).slice(0,16).replace(' ','T'),parseFloat(r.valor)]).filter(r=>isFinite(r[1])).sort((a,b)=>a[0]<b[0]?-1:1);if(a.length){s.s=a;s.saved=false;s.t=Date.now();ok++}}catch(e){}}));
+export async function loadRivers(){let ok=0;await Promise.all(TODOS.map(prono));
+ try{const j=await get(ina(88).replace('varId=2','varId=4'));const a=(j.data||[]).map(r=>[String(r.timestart).slice(0,10),parseFloat(r.valor)]).filter(r=>isFinite(r[1])).sort((a,b)=>a[0]<b[0]?-1:1);if(a.length)YA.s=a}catch(e){}
+ await Promise.all(TODOS.map(async s=>{try{const j=await get(ina(s.id));const a=(j.data||[]).map(r=>[String(r.timestart).slice(0,16).replace(' ','T'),parseFloat(r.valor)]).filter(r=>isFinite(r[1])).sort((a,b)=>a[0]<b[0]?-1:1);if(a.length){s.s=a;s.saved=false;s.t=Date.now();ok++}}catch(e){}}));
  await Promise.all(QUIET.map(async s=>{try{const j=await get(ina(s.id));const a=(j.data||[]).map(r=>[String(r.timestart).slice(0,16).replace(' ','T'),parseFloat(r.valor)]).filter(r=>isFinite(r[1])).sort((a,b)=>a[0]<b[0]?-1:1);s.s=a.length?a:null}catch(e){s.s=null}}));
- status.ina=ok===ST.length?'ok':ok?'parcial':'error';save()}
+ status.ina=ok===TODOS.length?'ok':ok?'parcial':'error';save()}
 export async function loadFlow(){let ok=0;await Promise.all(FLOW.map(async f=>{try{const la=[],lo=[];for(const a of[-.05,0,.05])for(const b of[-.05,0,.05]){la.push((f.la+a).toFixed(3));lo.push((f.lo+b).toFixed(3))}
  const j=await get(`https://flood-api.open-meteo.com/v1/flood?latitude=${la}&longitude=${lo}&daily=river_discharge&past_days=7&forecast_days=16`);
  let best=null,m=-1;(Array.isArray(j)?j:[j]).forEach(o=>{const v=o.daily.river_discharge;const x=Math.max(...v.filter(y=>y!=null));if(x>m){m=x;best=o}});
@@ -55,7 +62,7 @@ export const dn=(s,i)=>i===0?'Hoy':i===1?'Mañana':['dom','lun','mar','mié','ju
 export const VB=r=>r.past===r.next?{sube:'sube y seguiría subiendo',baja:'baja y seguiría bajando','se mantiene':'se mantiene estable'}[r.past]:`ahora ${r.past} y en cinco días ${{sube:'estaría más alto',baja:'estaría más bajo','se mantiene':'seguiría parecido'}[r.next]}`;
 export const dateAt=i=>day(i);
 export const dow=(s)=>['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][new Date(s+'T12:00').getDay()];
-export const longd=i=>{const s=day(i);const[y,m,d]=s.split('-');return i===0?'hoy':i===1?'mañana':`el ${dow(s)} ${+d}`};
+export const longd=i=>{const s=day(i);const[y,m,d]=s.split('-');return i===0?'hoy':i===1?'mañana':`el ${dow(s)} ${+d}${m!==day(0).slice(5,7)?' de '+MES[m-1]:''}`};
 
 // Estado de ánimo del sapo según el tiempo real del lugar
 export function animo(i){const w=W.now&&W.now[i];if(!w)return'feliz';const c=w.c,t=c.temperature_2m,a=c.apparent_temperature,k=c.weather_code;const h=+new Date().toLocaleString('en-GB',{timeZone:'America/Argentina/Cordoba',hour:'2-digit',hour12:false})%24;
@@ -77,7 +84,16 @@ export const parte=(q)=>{const s=' '+norm(q)+' ';if(/ (a|por|de|esta) la madruga
 export function franja(i,d,p){const h=W.hour;if(!h||W.modelsFor!==i)return null;const a=d*24+p[0],b=d*24+p[1];const pr=h.precipitation_probability.slice(a,b).filter(v=>v!=null),t=h.temperature_2m.slice(a,b).filter(v=>v!=null),mm=h.precipitation.slice(a,b).reduce((x,y)=>x+(y||0),0);return t.length?{pr:pr.length?Math.max(...pr):null,lo:Math.min(...t),hi:Math.max(...t),mm}:null}
 
 // Qué va a hacer cada río. Paraguay: pronóstico oficial del INA. Bermejo y Pilcomayo: modelo de caudal.
-export const RIOS={Paraguay:{lim:'Límite con Paraguay',loc:'Formosa'},Bermejo:{lim:'Límite con Chaco',loc:'El Colorado'},Pilcomayo:{lim:'Límite con Paraguay, al norte',loc:'El Potrillo'}};
-export function rioInfo(n){if(n==='Paraguay'){const P=[ST[1],ST[0]].map(s=>{const p=pron(s),l=lvl(s);if(!p)return{s,l};const m=p.r.map(x=>x[2]);let k=0;m.forEach((v,i)=>{if(v>m[k])k=i});const u=m.length-1;return{s,l,p,u:p.r[u],pico:p.r[k],k,dir:m[u]-m[0]>.05?'sube':m[u]-m[0]<-.05?'baja':'estable',gira:k>0&&k<u&&m[k]-m[u]>.04}});const a=P[0];return{n,ofi:true,P,dir:a.dir||(a.l.d==null?null:a.l.d>.01?'sube':a.l.d<-.01?'baja':'estable'),sin:!a.p}}
+export const RIOS={Paraguay:{lim:'Límite con Paraguay',loc:'Formosa'},Bermejo:{lim:'Límite con Chaco',loc:'El Colorado'},Pilcomayo:{lim:'Límite con Paraguay, al norte',loc:'El Potrillo'},'Paraná':{lim:'No toca Formosa, pero la afecta',loc:'Herradura'}};
+export function rioInfo(n){if(n==='Paraguay'||n==='Paraná'){const P=(n==='Paraguay'?[ST[1],ST[0]]:[PA[0],PA[1]]).map(s=>{const p=pron(s),l=lvl(s);if(!p)return{s,l};const m=p.r.map(x=>x[2]);if(n==='Paraná'){m.unshift(l.v)}const rr=n==='Paraná'?[[l.when.slice(0,10),l.v,l.v,l.v],...p.r]:p.r;let k=0;m.forEach((v,i)=>{if(v>m[k])k=i});const u=m.length-1;const gira=k>0&&k<u&&m[k]-m[u]>.04;return{s,l,p,u:rr[u],pico:rr[k],k,dir:gira&&m[u]<l.v?'pico':m[u]-m[0]>.05?'sube':m[u]-m[0]<-.05?'baja':'estable',gira}});const a=P[0];return{n,ofi:true,P,dir:a.dir||(a.l.d==null?null:a.l.d>.01?'sube':a.l.d<-.01?'baja':'estable'),sin:!a.p}}
  const f=FLOW.find(x=>x.k===n);const r=flow(f);if(!r)return{n,dir:null};const q=r.q.slice(r.i),v=q.map(x=>x[1]);const c=(i)=>Math.round((v[Math.min(i,v.length-1)]/v[0]-1)*100);let mx=0,mn=0;v.forEach((x,i)=>{if(x>v[mx])mx=i;if(x<v[mn])mn=i});const c5=c(5);return{n,q,v,c5,c10:v.length>10?c(10):null,mx,mn,pmx:c(mx),pmn:c(mn),dir:c5>8?'sube':c5<-8?'baja':'estable',ayer:r.past,en:d=>d<v.length?c(d):null}}
-export const RD={sube:['▲','Va a crecer'],baja:['▼','Va a bajar'],estable:['●','Se mantiene']};
+export const RD={sube:['▲','Va a crecer'],baja:['▼','Va a bajar'],estable:['●','Se mantiene'],pico:['◆','Llega al pico y después baja']};
+
+// Efecto de remanso: qué tan alto está el Paraná y hacia dónde va
+export function remanso(){const x=rioInfo('Paraná'),a=x.P[0];const y=YA.s,u=y[y.length-1],b=y[Math.max(0,y.length-6)];return{x,a,alto:a.l.st,frena:a.l.st>=1,dir:x.dir,ya:u?{v:u[1],f:u[0],d:u[1]-b[1]}:null}}
+export const ESTUDIOS=[
+ ['https://www.ina.gov.ar/archivos/alerta/hidro30_05_2019_1.pdf','INA, informe hidrológico, 30 de mayo de 2019','Atribuye parte de la suba en Formosa al remanso del Paraná.'],
+ ['https://www.ina.gov.ar/archivos/alerta/hidro15_12_14.pdf','INA, informe hidrológico, 14 de diciembre de 2015','Suma la crecida propia del Paraguay y el remanso del Paraná.'],
+ ['https://consensus.app/papers/details/w:6f58211b-8855-47b1-8218-17f82d0ef89f/?utm_source=claude_desktop','Camilloni y Barros, 2003. Journal of Hydrology','Unos dos tercios de las mayores crecidas en Corrientes ocurrieron con El Niño.'],
+ ['https://consensus.app/papers/details/w:4f3e279a-816f-4df5-9e87-8b75d000835f/?utm_source=claude_desktop','Petry y otros, 2025. Communications Earth & Environment','El Niño aumenta más de 120 % la probabilidad de crecidas en la Cuenca del Plata.'],
+ ['https://consensus.app/papers/details/w:a5cf85b3-b6f5-41c0-9146-72c6349acd4e/?utm_source=claude_desktop','Fleischmann y otros, 2020. Hydrological Sciences Journal','Reconstruye las grandes inundaciones de 1983, con el Paraguay alto durante meses.']];

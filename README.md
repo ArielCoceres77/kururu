@@ -84,3 +84,11 @@ El relieve de afuera de la defensa se ajustó al agua visible el 23/12/2026, con
 ## Cuándo baja el agua
 
 Si le preguntan cuándo baja el Paraná o cuándo va a poder correr el Paraguay, Kururú arma la respuesta en el momento con la medición y el pronóstico del INA para los dos ríos. Si el dato tiene más de diez minutos, lo vuelve a pedir antes de contestar. Con la app abierta, se actualiza sola cada quince minutos. La perspectiva a varias semanas está en `parana`, dentro de `inundacion.json`. Nunca da una fecha segura: depende de las lluvias.
+
+## Imagen de cine
+
+`fuente/cine3d.js` suma relieve, rugosidad y humedad procedurales, sombras suaves, oclusión ambiental, luz que atraviesa la piel y las hojas, reflejo en el agua, cáusticas, borde Fresnel, niebla y nubes volumétricas, resplandor, desenfoque de movimiento, cielo con dispersión atmosférica y tonos ACES.
+
+- El cielo sigue la hora real del sol en Formosa. Las nubes, la niebla y la lluvia salen de los datos del tiempo.
+- La app mide los cuadros por segundo y elige sola entre cuatro niveles: 3 cine, 2 cine liviano, 1 simple y 0 básico. El botón de la claqueta permite fijar uno.
+- La maqueta de Inundación queda sin corrección de color ni niebla, para que los colores de los datos se lean igual.

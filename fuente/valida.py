@@ -14,6 +14,7 @@ for b in j['barrios']:
     if b['c'] in('agua','lluvia'):ok(all(b.get(x) for x in 'ftsu') and re.match(D,b['f']) and b['u'].startswith('https://'),'faltan fecha, texto o fuente en '+b['n'])
     if 'p' in b:ok(-26.3<b['p'][0]<-26.05 and -58.35<b['p'][1]<-58.05,'punto raro '+b['n'])
 for l in j['lugares']:ok(re.match(D,l['f']) and l['u'].startswith('https://'),'lugar '+l['n'])
+for x in j['barrios']+j['lugares']:ok(len(x.get('r','')+x.get('rn',x['n'].split(' (')[0]))<=48 or 'r' not in x,'frase larga para el cartel: '+x['n'])
 for f in j['fotos']:ok(re.match(D,f['f']) and f['capa'] in('HLS_S30_Nadir_BRDF_Adjusted_Reflectance','HLS_L30_Nadir_BRDF_Adjusted_Reflectance'),'foto '+f['f'])
 P=j.get('parana') or {}
 if P.get('largo'):

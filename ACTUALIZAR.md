@@ -15,6 +15,10 @@ La app lee `inundacion.json` cada vez que se abre. Para actualizar los barrios *
 ## Campos
 - `medidas`: alturas por estación, `["AAAA-MM-DDTHH:MM", metros]`, en orden. `57` es Formosa y `55` es Puerto Pilcomayo (Clorinda). Se cargan si el INA está atrasado. Se dejan las últimas 4.
 - `barrios`: `n` nombre; `c` categoría (`agua` río o riacho, `lluvia`, `borde` junto a la defensa, `alto`, `fuera` del anillo); `p` latitud y longitud; `aprox` y `pn` si el punto es aproximado; `f` fecha; `t` texto; `s` fuente; `u` enlace. Un barrio puede pasar de `borde`, `alto` o `fuera` a `agua` o `lluvia`: ahí hay que sumarle `f`, `t`, `s` y `u`. No se inventan puntos. Un texto con fecha de más de 90 días se muestra como antecedente.
+- `barreras`: la vista «Barrios y barreras» de Inundación. `n` barrio o lugar; `e` estado (`rota`, `riesgo`, `obra` en construcción o refuerzo, `contiene` solo si lo dice una autoridad, `duda` sin confirmar o con versiones enfrentadas sin resolver); `p` y `pn` punto y aclaración, solo si hay fuente; `b` bombeo en pocas palabras; `x` aclaración cuando las versiones no coinciden; `en` otros barrios que abarca; `h` historial, lo más nuevo primero.
+  - Cada fila de `h`: `f` fecha del hecho; `m` momento del día, si se sabe; `t` qué pasó; `q` quién lo dice (`a` autoridad, `m` prensa, `v` vecinos); `s` fuente; `u` enlace.
+  - Si hay una novedad, se agrega una fila arriba y se revisa `e`. No se borra lo anterior; se dejan hasta 6 filas.
+  - Si el tiempo pasó y no hay novedad, no se cambia nada: la app avisa sola que el dato es viejo.
 - `lugares`: Clorinda, Herradura y otros, con `f`, `t`, `s` y `u`.
 - `r` y `rn` (en `barrios` y `lugares`): el cartel del menú principal va pasando ríos, localidades y barrios en un solo renglón. `r` es la novedad en 2 a 5 palabras, sin fecha ni punto (la app agrega la fecha de `f`); `rn` es un nombre más corto, si hace falta. Nombre y frase juntos, hasta 48 letras. **Cada vez que cambia `t`, se revisa `r`** para que digan lo mismo. Un barrio sale del cartel a los 7 días.
 - `centros`: dónde hay centros de evacuados y cómo confirmarlo.

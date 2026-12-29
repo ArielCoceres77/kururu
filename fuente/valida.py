@@ -25,6 +25,11 @@ C=j.get('cuenca')
 if C:
     ok(re.match(D,C['f']) and C['s'] and C['u'].startswith('https://'),'cuenca');ok('Asunción' in [x[0] for x in C['l']],'cuenca sin Asunción')
     for n,z,f,v,d in C['l']:ok(n and z and re.match(D,f) and f<=C['f'] and -2<v<13 and isinstance(d,int) and abs(d)<100,'cuenca: '+n)
+for b in j.get('barreras',[]):
+    n=b.get('n','sin nombre');ok(b.get('e') in('rota','riesgo','obra','contiene','duda'),'estado de barrera '+n);H=b.get('h',[]);ok(H,'barrera sin historial '+n)
+    ok([x['f'] for x in H]==sorted([x['f'] for x in H],reverse=True),'historial sin orden, va lo nuevo primero: '+n)
+    for x in H:ok(re.match(D,x['f']) and x['t'] and x['q'] in('a','m','v') and x['s'] and x['u'].startswith('https://'),'historial de barrera '+n)
+    if 'p' in b:ok(-26.3<b['p'][0]<-26.05 and -58.35<b['p'][1]<-58.05,'punto raro en barrera '+n)
 ok('—' not in a,'hay rayas largas');ok('<' not in a,'hay etiquetas HTML')
 if E:print('\n'.join(E));sys.exit(1)
 print('OK',j['fecha'],j['hora'],len(j['barrios']),'barrios')

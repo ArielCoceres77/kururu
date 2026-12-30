@@ -16,6 +16,11 @@ for b in j['barrios']:
 for l in j['lugares']:ok(re.match(D,l['f']) and l['u'].startswith('https://'),'lugar '+l['n'])
 for x in j['barrios']+j['lugares']:ok(len(x.get('r','')+x.get('rn',x['n'].split(' (')[0]))<=48 or 'r' not in x,'frase larga para el cartel: '+x['n'])
 for f in j['fotos']:ok(re.match(D,f['f']) and f['capa'] in('HLS_S30_Nadir_BRDF_Adjusted_Reflectance','HLS_L30_Nadir_BRDF_Adjusted_Reflectance'),'foto '+f['f'])
+S=j.get('serie') or {}
+for k in('ina','pref'):
+    L=S.get(k,[]);t=[x[0] for x in L];ok(t==sorted(set(t)),'serie.'+k+' sin orden o con días repetidos')
+    for x in L:ok(re.match(D,x[0]) and 0<x[1 if k=='ina' else 2]<13,f'serie.{k} {x[0]}')
+for x in S.get('pref',[]):ok(re.match(r'^(\d\d:\d\d)?$',x[1]) and x[3] and x[4].startswith('https://'),'serie.pref sin hora válida o sin fuente '+x[0])
 P=j.get('parana') or {}
 if P.get('largo'):
     L=P['largo'];ok(re.match(D,L['f']) and re.match(D,L['hasta']) and L['id'] in(19,20) and 4<L['v']<11 and L['s'] and L['u'].startswith('https://'),'parana.largo')

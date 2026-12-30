@@ -14,6 +14,10 @@ La app lee `inundacion.json` cada vez que se abre. Para actualizar los barrios *
 
 ## Campos
 - `medidas`: alturas por estación, `["AAAA-MM-DDTHH:MM", metros]`, en orden. `57` es Formosa y `55` es Puerto Pilcomayo (Clorinda). Se cargan si el INA está atrasado. Se dejan las últimas 4.
+- `serie`: la progresión día por día de Formosa (paso 1 de Inundación). **Se agrega una fila por día en cada una** y se dejan las últimas 8.
+  - `ina`: `["AAAA-MM-DD", metros]`, el dato diario del INA (estación 57). La app lo pide sola; esto es el respaldo.
+  - `pref`: `["AAAA-MM-DD", "HH:MM", metros, fuente, enlace]`, una lectura de Prefectura por día, **siempre la de las 09:00** si existe, para que los cambios sean comparables. Si no se informó la hora, va `""`. Si no hay lectura con fuente, ese día no se carga.
+  - No se mezclan: INA y Prefectura no siempre coinciden, y cada uno se compara solo consigo mismo. La app calcula sola si subió, bajó o se mantuvo.
 - `barrios`: `n` nombre; `c` categoría (`agua` río o riacho, `lluvia`, `borde` junto a la defensa, `alto`, `fuera` del anillo); `p` latitud y longitud; `aprox` y `pn` si el punto es aproximado; `f` fecha; `t` texto; `s` fuente; `u` enlace. Un barrio puede pasar de `borde`, `alto` o `fuera` a `agua` o `lluvia`: ahí hay que sumarle `f`, `t`, `s` y `u`. No se inventan puntos. Un texto con fecha de más de 90 días se muestra como antecedente.
 - `barreras`: la vista «Barrios y barreras» de Inundación. `n` barrio o lugar; `e` estado (`rota`, `riesgo`, `obra` en construcción o refuerzo, `contiene` solo si lo dice una autoridad, `duda` sin confirmar o con versiones enfrentadas sin resolver); `p` y `pn` punto y aclaración, solo si hay fuente; `b` bombeo en pocas palabras; `x` aclaración cuando las versiones no coinciden; `en` otros barrios que abarca; `h` historial, lo más nuevo primero.
   - Cada fila de `h`: `f` fecha del hecho; `m` momento del día, si se sabe; `t` qué pasó; `q` quién lo dice (`a` autoridad, `m` prensa, `v` vecinos); `s` fuente; `u` enlace.

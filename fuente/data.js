@@ -24,7 +24,8 @@ export const W={now:null,at:0,models:{},modelsFor:null};
 export const status={ina:'espera',clima:'espera',caudal:'espera',modelos:'espera'};
 // Informe de inundación: se carga a mano (inundacion.json) y se vuelve a pedir al abrir, sin tocar el programa
 export let INF=INF0;const fi=o=>o.fecha+(o.hora||'');
-export function aplicaInf(){for(const id in INF.medidas){const s=TODOS.find(x=>x.id==id);if(!s)continue;for(const[t,v]of INF.medidas[id])if(t>s.s[s.s.length-1][0]){s.s=[...s.s,[t,v]];s.px=INF.medidasFuente}}for(const id of['57','55']){const s=TODOS.find(x=>x.id==id),q=INF.prono;if(q&&q[id]&&(!s.p||!s.p.r||(s.p.e||'')<q.e))s.p={r:q[id],e:q.e}}}
+// Manda el INA: la lectura de Prefectura se usa solo si es de un día que el INA todavía no publicó
+export function aplicaInf(){const S=INF.serie||{},R={57:S.ina,55:S.ina55},esI=t=>t.length===10||/T00:00/.test(t);for(const id in INF.medidas){const s=TODOS.find(x=>x.id==id);if(!s)continue;const I=s.s.filter(x=>esI(x[0]));for(const[d,v]of R[id]||[])if(!I.some(x=>x[0].slice(0,10)===d))I.push([d+'T00:00',v]);I.sort((a,b)=>a[0]<b[0]?-1:1);const u=I[I.length-1][0].slice(0,10),M=INF.medidas[id].filter(x=>x[0].slice(0,10)>u);s.s=[...I,...M];s.px=M.length?INF.medidasFuente:''}for(const id of['57','55']){const s=TODOS.find(x=>x.id==id),q=INF.prono;if(q&&q[id]&&(!s.p||!s.p.r||(s.p.e||'')<q.e))s.p={r:q[id],e:q.e}}}
 export async function loadInf(){try{const j=await get('inundacion.json',9000);if(j&&j.barrios&&fi(j)>=fi(INF))INF=j}catch(e){}aplicaInf()}
 const LS='kururu1';
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify({ll:W.ll,now:W.now,at:W.at,st:TODOS.map(s=>({s:s.s,t:s.t,p:s.p})),fl:FLOW.map(f=>({q:f.q,t:f.t}))}))}catch(e){}};

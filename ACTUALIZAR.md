@@ -15,9 +15,11 @@ La app lee `inundacion.json` cada vez que se abre. Para actualizar los barrios *
 8. Si no hay novedades, no se cambia nada. `fecha` y `hora` (hora argentina) cambian solo cuando se cargó algo nuevo.
 
 ## Campos
+- **Manda el INA** (pedido de Ariel, 30/12/2026). El número principal de la app es el dato diario del INA. La lectura de Prefectura se usa solo si es de un día que el INA todavía no publicó. El INA suele cargar el dato del día cerca de las 11:45. En cada corrida se mira primero el INA y se carga en `serie.ina` (Formosa) y `serie.ina55` (Clorinda); después, Prefectura. Si no coinciden, se cuentan los dos.
 - `medidas`: alturas por estación, `["AAAA-MM-DDTHH:MM", metros]`, en orden. `57` es Formosa y `55` es Puerto Pilcomayo (Clorinda). Se cargan si el INA está atrasado. Se dejan las últimas 4.
 - `serie`: la progresión día por día de Formosa (paso 1 de Inundación). **Se agrega una fila por día en cada una** y se dejan las últimas 8.
   - `ina`: `["AAAA-MM-DD", metros]`, el dato diario del INA (estación 57). La app lo pide sola; esto es el respaldo.
+  - `ina55`: lo mismo que `ina`, para Puerto Pilcomayo (estación 55).
   - `pref`: `["AAAA-MM-DD", "HH:MM", metros, fuente, enlace]`, una lectura de Prefectura por día, **siempre la de las 09:00** si existe, para que los cambios sean comparables. Si no se informó la hora, va `""`. Si no hay lectura con fuente, ese día no se carga.
   - No se mezclan: INA y Prefectura no siempre coinciden, y cada uno se compara solo consigo mismo. La app calcula sola si subió, bajó o se mantuvo.
 - `barrios`: `n` nombre; `c` categoría (`agua` río o riacho, `lluvia`, `borde` junto a la defensa, `alto`, `fuera` del anillo); `p` latitud y longitud; `aprox` y `pn` si el punto es aproximado; `f` fecha; `t` texto; `s` fuente; `u` enlace. Un barrio puede pasar de `borde`, `alto` o `fuera` a `agua` o `lluvia`: ahí hay que sumarle `f`, `t`, `s` y `u`. No se inventan puntos. Un texto con fecha de más de 90 días se muestra como antecedente.

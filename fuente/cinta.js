@@ -11,7 +11,8 @@ export function placas(){
  const R=[pg[0],pg[1],alt(PA[0],'Paraná','Corrientes'),mod('Bermejo'),mod('Pilcomayo')].filter(Boolean);
  const L=INF.lugares.filter(o=>o.f).map(o=>({k:'l'+o.n,c:o.g==='grave'?2:1,h:`<b>${esc(o.rn||o.n)}:</b> ${esc(o.r||'mirá las novedades')}, ${fd(o.f)}`,go:'otros'}));
  const B=INF.barrios.map((b,i)=>({b,i})).filter(({b})=>b.f&&dias(b.f)<=7&&(b.c==='agua'||b.r)).sort((x,y)=>y.b.f.localeCompare(x.b.f)).map(({b,i})=>({k:'b'+b.n,c:b.c==='agua'?2:1,h:`<b>${esc(b.rn||b.n.replace(/ \(.*/,''))}:</b> ${esc(b.r||'hay agua informada')}, ${fd(b.f)}`,go:'barrio',i}));
- const G=[R,L,B].filter(g=>g.length),n=Math.max(...G.map(g=>g.length)),o=[];for(let i=0;i<n;i++)for(const g of G)o.push(g[i%g.length]);return o}
+ const V=(INF.calles||[]).map((c,i)=>({c,i})).filter(({c})=>dias(c.f)<=7&&c.e!=='abierta').map(({c,i})=>({k:'v'+c.n,c:c.e==='cortada'?2:1,h:`<b>${esc(c.rn||c.n)}:</b> ${esc(c.r)}, ${fd(c.f)}`,go:'calle',i}));
+ const G=[R,V,L,B].filter(g=>g.length),n=Math.max(...G.map(g=>g.length)),o=[];for(let i=0;i<n;i++)for(const g of G)o.push(g[i%g.length]);return o}
 export function cinta(el,{quieta,abrir}){
  let P=[],i=0,at=Date.now(),toca=false,x0=null,mov=false;const quieto=matchMedia('(prefers-reduced-motion:reduce)');
  const nodo=p=>{const s=document.createElement('span');s.innerHTML=p.h;return s};

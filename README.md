@@ -55,7 +55,7 @@ Eso vuelve a crear `index.html`.
 
 ## Inundación
 
-El botón «Inundación» abre un instructivo 3D de nueve pasos sobre la ciudad de Formosa: altura de hoy, comparación con 1983 y 2016, defensa, bombas y lluvia, barrios, causas, proyección día por día y qué hacer. Suma otros lugares (Clorinda, Herradura, Banco Payaguá y más) y la imagen satelital de inundación de la NASA.
+El botón «Inundación» abre un instructivo 3D de diez pasos sobre la ciudad de Formosa: altura de hoy, comparación con 1983 y 2016, defensa, bombas y lluvia, barrios, avenidas y accesos, causas, proyección día por día y qué hacer. Suma otros lugares (Clorinda, Herradura, Banco Payaguá y más) y la imagen satelital de inundación de la NASA.
 
 **Se actualiza solo:** altura y pronóstico del INA, lluvia (Open-Meteo) e imagen VIIRS de la NASA.
 

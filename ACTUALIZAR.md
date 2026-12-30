@@ -25,6 +25,9 @@ La app lee `inundacion.json` cada vez que se abre. Para actualizar los barrios *
   - Cada fila de `h`: `f` fecha del hecho; `m` momento del día, si se sabe; `t` qué pasó; `q` quién lo dice (`a` autoridad, `m` prensa, `v` vecinos); `s` fuente; `u` enlace.
   - Si hay una novedad, se agrega una fila arriba y se revisa `e`. No se borra lo anterior; se dejan hasta 6 filas.
   - Si el tiempo pasó y no hay novedad, no se cambia nada: la app avisa sola que el dato es viejo.
+- `calles`: avenidas y accesos de la ciudad (paso «Avenidas y accesos», la maqueta, el cartel y las preguntas a Kururú). `n` nombre; `rn` nombre corto; `l` cartel en la maqueta, hasta 26 letras, tiene que decir lo mismo que `e`; `e` estado (`cortada`, `riesgo`, `abierta`); `f`, `r`, `t`, `s` y `u` como en los barrios. **No se tocan** `c` (trazado), `v` (cámara) ni `k` (palabras para buscarla).
+  - En cada corrida se busca si una autoridad o un medio confirma o desmiente lo que dice «según un aviso». Lo cargó Ariel el 30/12/2026.
+  - `abierta` va solo si una autoridad o un medio dice que se reabrió. Que pase el tiempo no alcanza.
 - `lugares`: Clorinda, Herradura y otros, con `f`, `t`, `s` y `u`.
 - `r` y `rn` (en `barrios` y `lugares`): el cartel del menú principal va pasando ríos, localidades y barrios en un solo renglón. `r` es la novedad en 2 a 5 palabras, sin fecha ni punto (la app agrega la fecha de `f`); `rn` es un nombre más corto, si hace falta. Nombre y frase juntos, hasta 48 letras. **Cada vez que cambia `t`, se revisa `r`** para que digan lo mismo. Un barrio sale del cartel a los 7 días.
 - `centros`: dónde hay centros de evacuados y cómo confirmarlo.

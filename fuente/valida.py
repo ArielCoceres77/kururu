@@ -35,6 +35,10 @@ for b in j.get('barreras',[]):
     ok([x['f'] for x in H]==sorted([x['f'] for x in H],reverse=True),'historial sin orden, va lo nuevo primero: '+n)
     for x in H:ok(re.match(D,x['f']) and x['t'] and x['q'] in('a','m','v') and x['s'] and (x['u'].startswith('https://') if 'u' in x else b['e']=='duda'),'historial de barrera '+n)
     if 'p' in b:ok(-26.3<b['p'][0]<-26.05 and -58.35<b['p'][1]<-58.05,'punto raro en barrera '+n)
+for c in j.get('calles',[]):
+    ok(c.get('e') in('cortada','riesgo','abierta') and re.match(D,c['f']) and all(c.get(k) for k in('n','l','r','t','s','v')),'calle '+c.get('n','?'))
+    ok(len(c.get('c',[]))>1 and all(-26.235<=p[0]<=-26.115 and -58.25<=p[1]<=-58.1 for p in c.get('c',[])),'trazado de '+c['n']);ok(len(c['v'])==3 and len(c['l'])<=26,'vista o cartel de '+c['n'])
+    if 'u' in c:ok(c['u'].startswith('https://'),'enlace de '+c['n'])
 ok('—' not in a,'hay rayas largas');ok('<' not in a,'hay etiquetas HTML')
 if E:print('\n'.join(E));sys.exit(1)
 print('OK',j['fecha'],j['hora'],len(j['barrios']),'barrios')

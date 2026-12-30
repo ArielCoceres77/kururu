@@ -5,6 +5,7 @@ La app lee `inundacion.json` cada vez que se abre. Para actualizar los barrios *
 ## Reglas
 1. Cada dato lleva fecha y fuente. Si no hay fuente, no se carga.
 2. Sirven: Prefectura Naval, INA, Gobierno de Formosa, municipalidades, Defensa Civil, UPSV y medios con nombre. No sirven cadenas de WhatsApp ni publicaciones de redes sin confirmar.
+   - Excepción: un aviso de una radio o medio con nombre, visto en redes y cargado a pedido de Ariel. Va con estado `duda`, dice «sin confirmar» y, si no se tiene el enlace, `u` no se pone. En cada corrida se busca primero si alguien lo confirma o lo desmiente, y se agrega una fila con eso. El 30/12/2026 se cargó así San Agustín.
 3. Un reclamo de vecinos o de un partido se cuenta como reclamo, no como hecho. Si una autoridad lo niega, se ponen las dos cosas.
 4. No se escribe que un barrio está seco o seguro. Un barrio sale de «agua» solo si una autoridad dice que el agua se fue. Si nada más pasó el tiempo, el dato queda con su fecha vieja.
 5. No se publican nombres ni domicilios de personas afectadas.

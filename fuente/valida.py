@@ -33,7 +33,7 @@ if C:
 for b in j.get('barreras',[]):
     n=b.get('n','sin nombre');ok(b.get('e') in('rota','riesgo','obra','contiene','duda'),'estado de barrera '+n);H=b.get('h',[]);ok(H,'barrera sin historial '+n)
     ok([x['f'] for x in H]==sorted([x['f'] for x in H],reverse=True),'historial sin orden, va lo nuevo primero: '+n)
-    for x in H:ok(re.match(D,x['f']) and x['t'] and x['q'] in('a','m','v') and x['s'] and x['u'].startswith('https://'),'historial de barrera '+n)
+    for x in H:ok(re.match(D,x['f']) and x['t'] and x['q'] in('a','m','v') and x['s'] and (x['u'].startswith('https://') if 'u' in x else b['e']=='duda'),'historial de barrera '+n)
     if 'p' in b:ok(-26.3<b['p'][0]<-26.05 and -58.35<b['p'][1]<-58.05,'punto raro en barrera '+n)
 ok('—' not in a,'hay rayas largas');ok('<' not in a,'hay etiquetas HTML')
 if E:print('\n'.join(E));sys.exit(1)

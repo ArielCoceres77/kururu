@@ -71,7 +71,7 @@ export const dateAt=i=>day(i);
 // Noticias: solo de hoy o de ayer. Lo anterior no se cuenta, pero el lugar sigue marcado con la fecha de su último dato
 export const reciente=f=>!!f&&f.slice(0,10)>=day(-1);
 export const sinNov=f=>`No tengo noticias de hoy ni de ayer: la última es del ${fd(f)}. Eso no quiere decir que el agua se haya ido.`;
-// Marca que pasa Ariel: va primero, como no oficial, hasta que el INA o Prefectura publiquen una más nueva
+// Marca que pasa Ariel: va primero, como no oficial. Con of:1 ya la publicó Prefectura y se nombra así. Sale cuando hay una oficial más nueva
 export const noof=s=>{const n=(INF.noof||{})[s.id];return n&&reciente(n.t)&&n.t>s.s[s.s.length-1][0]?n:null};
 export const dow=(s)=>['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][new Date(s+'T12:00').getDay()];
 export const longd=i=>{const s=day(i);const[y,m,d]=s.split('-');return i===0?'hoy':i===1?'mañana':`el ${dow(s)} ${+d}${m!==day(0).slice(5,7)?' de '+MES[m-1]:''}`};

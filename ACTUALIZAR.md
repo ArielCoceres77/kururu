@@ -17,7 +17,7 @@ La app lee `inundacion.json` cada vez que se abre. Para actualizar los barrios *
 
 ## Campos
 - **Manda el INA** (pedido de Ariel, 30/12/2026). El número principal de la app es el dato diario del INA. La lectura de Prefectura se usa solo si es de un día que el INA todavía no publicó. El INA suele cargar el dato del día cerca de las 11:45. En cada corrida se mira primero el INA y se carga en `serie.ina` (Formosa) y `serie.ina55` (Clorinda); después, Prefectura. Si no coinciden, se cuentan los dos.
-- `noof`: última marca no oficial que pasó Ariel, por estación: `{"57":{"t":"AAAA-MM-DDTHH:MM","v":metros,"s":fuente,"u":enlace}}`. Hay una sola por estación: la nueva reemplaza a la anterior. La app la deja de mostrar sola cuando hay una oficial más nueva o cuando pasa más de un día.
+- `noof`: última marca no oficial que pasó Ariel, por estación: `{"57":{"t":"AAAA-MM-DDTHH:MM","v":metros,"s":fuente,"u":enlace}}`. Hay una sola por estación: la nueva reemplaza a la anterior. Si Prefectura confirma esa misma lectura, se suma `"of":1`, se cambian `s` y `u` por la fuente que lo muestra y la lectura también va en `medidas`: la app deja de decir «No oficial» y dice «Prefectura». La app la deja de mostrar sola cuando hay una oficial más nueva o cuando pasa más de un día.
 - `medidas`: alturas por estación, `["AAAA-MM-DDTHH:MM", metros]`, en orden. `57` es Formosa y `55` es Puerto Pilcomayo (Clorinda). Se cargan si el INA está atrasado. Se dejan las últimas 4.
 - `serie`: la progresión día por día de Formosa (paso 1 de Inundación). **Se agrega una fila por día en cada una** y se dejan las últimas 8.
   - `ina`: `["AAAA-MM-DD", metros]`, el dato diario del INA (estación 57). La app lo pide sola; esto es el respaldo.

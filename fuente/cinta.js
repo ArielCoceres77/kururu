@@ -2,8 +2,8 @@
 import{INF,ST,PA,lvl,rioInfo,fm,fd,reciente,noof}from'./data.js';
 const SEG=4800,NIV=['bajo alerta','en alerta','sobre evacuación'],DIR={sube:'crecería en 5 días',baja:'bajaría en 5 días',estable:'seguiría parecido',pico:'llegaría al pico'};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const extra=(s,lug)=>{const n=noof(s);return n?{k:'no'+s.id,c:2,h:`<b>${lug} ${fm(n.v)} m, no oficial</b> ${fd(n.t)}, ${+n.t.slice(11,13)} h`,go:'rios'}:null};
-const alt=(s,rio,lug)=>{const l=lvl(s),n=noof(s);return{k:'rio'+s.id,c:l.st,h:n?`<b>${lug} ${fm(l.v)} m, oficial</b> ${fd(l.when)}`:`<b>Río ${rio} ${NIV[l.st]}</b> ${lug} ${fm(l.v)} m, ${fd(l.when)}`,go:'rios'}};
+const extra=(s,lug)=>{const n=noof(s);return n?{k:'no'+s.id,c:2,h:`<b>${lug} ${fm(n.v)} m, ${n.of?'Prefectura':'no oficial'}</b> ${fd(n.t)}, ${+n.t.slice(11,13)} h`,go:'rios'}:null};
+const alt=(s,rio,lug)=>{const l=lvl(s),n=noof(s);return{k:'rio'+s.id,c:l.st,h:n?`<b>${lug} ${fm(l.v)} m, ${n.of?'INA':'oficial'}</b> ${fd(l.when)}`:`<b>Río ${rio} ${NIV[l.st]}</b> ${lug} ${fm(l.v)} m, ${fd(l.when)}`,go:'rios'}};
 const mod=n=>{const x=rioInfo(n);return x.dir?{k:n,c:0,h:`<b>Río ${n}</b> ${DIR[x.dir]}, según un modelo`,go:'rios'}:null};
 // Una placa de cada grupo por vuelta. Sin fecha no se muestra nada, y lo que no es de hoy o de ayer sale del cartel.
 export function placas(){

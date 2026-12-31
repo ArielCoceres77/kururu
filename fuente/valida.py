@@ -35,6 +35,7 @@ for b in j.get('barreras',[]):
     ok([x['f'] for x in H]==sorted([x['f'] for x in H],reverse=True),'historial sin orden, va lo nuevo primero: '+n)
     for x in H:ok(re.match(D,x['f']) and x['t'] and x['q'] in('a','m','v') and x['s'] and (x['u'].startswith('https://') if 'u' in x else b['e']=='duda'),'historial de barrera '+n)
     if 'p' in b:ok(-26.3<b['p'][0]<-26.05 and -58.35<b['p'][1]<-58.05,'punto raro en barrera '+n)
+for i,n in (j.get('noof') or {}).items():ok(i in('57','55') and re.match(r'^20\d\d-\d\d-\d\dT\d\d:\d\d$',n['t']) and 0<n['v']<13 and n['s'] and n['u'].startswith('https://'),'marca no oficial '+i)
 for c in j.get('calles',[]):
     ok(c.get('e') in('cortada','riesgo','abierta') and re.match(D,c['f']) and all(c.get(k) for k in('n','l','r','t','s','v')),'calle '+c.get('n','?'))
     ok(len(c.get('c',[]))>1 and all(-26.235<=p[0]<=-26.115 and -58.25<=p[1]<=-58.1 for p in c.get('c',[])),'trazado de '+c['n']);ok(len(c['v'])==3 and len(c['l'])<=26,'vista o cartel de '+c['n'])

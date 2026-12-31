@@ -1,4 +1,4 @@
-import COTAS0 from'./cotas.json';export const COTAS=COTAS0;import{frase}from'./frases.js';import{LOC,ST,FLOW,QUIET,W,norm,wmo,lvl,flow,pron,fm,fd,VB,MODELS,dateAt,dow,longd,fecha,largo,parte,franja,animo,rioInfo,remanso,PA,INF}from'./data.js';
+import COTAS0 from'./cotas.json';export const COTAS=COTAS0;import{frase}from'./frases.js';import{LOC,ST,FLOW,QUIET,W,norm,wmo,lvl,flow,pron,fm,fd,VB,MODELS,dateAt,dow,longd,fecha,largo,parte,franja,animo,rioInfo,remanso,PA,INF,noof,reciente,sinNov}from'./data.js';
 export const m2=v=>{const c=Math.round(v*100),m=Math.floor(c/100),r=c%100;const n=m===1?'1 metro':`${m} metros`;return r?`${n} con ${r} centímetros`:n};
 const viejo=a=>a<=0?'de hoy':a===1?'de ayer':`de hace ${a} días`;const cap=s=>s[0].toUpperCase()+s.slice(1);
 export function findPlace(q){const s=' '+norm(q)+' ';let b=-1,L=0;LOC.forEach((l,i)=>{const n=norm(l.n);if(s.includes(' '+n+' ')&&n.length>L){b=i;L=n.length}});
@@ -21,8 +21,8 @@ export function rain(i,d){if(W.modelsFor!==i)return null;const a=MODELS.map(m=>W
 export function conf(i,d){const r=rain(i,d);const ag=r?Math.max(r[0],r[1]-r[0])/r[1]:0;let k=0;if(r){if(d<=3&&r[1]>=4&&ag>=.8)k=2;else if(d<=7&&r[1]>=3&&ag>=.65)k=1}else k=d<=3?1:0;return{k,r,t:['baja','media','alta'][k]}}
 function prTxt(s,d,def){const p=pron(s);if(!p)return'';const L=p.r[p.r.length-1];let x=L,out='';if(!def){const f=p.r.find(r=>r[0]===dateAt(d));if(f)x=f;else out=`El pronóstico oficial llega solo hasta el ${fd(L[0]).replace('/',' del ')}. `}
  const i=[...Array(16).keys()].find(k=>dateAt(k)===x[0]);const v=lvl(s).v,t=x[2]>v+.05?'seguiría subiendo':x[2]<v-.05?'estaría bajando':'quedaría parecido';return` ${out}El INA pronostica que ${t}: ${longd(i)} estaría entre ${m2(x[1])} y ${m2(x[3])}.`}
-export function stTxt(s,d=0,def=true){const l=lvl(s);const e=['por debajo del nivel de alerta','en nivel de alerta','por encima del nivel de evacuación'][l.st];
- let t=`En ${s.n}, el río Paraguay marca ${m2(l.v)}, ${e}. `;if(l.d!=null)t+=l.d>.005?`Subió ${Math.round(l.d*100)} centímetros en un día. `:l.d<-.005?`Bajó ${Math.round(-l.d*100)} centímetros en un día. `:'No cambió en el último día. ';
+export function stTxt(s,d=0,def=true){const l=lvl(s),N=noof(s);const e=['por debajo del nivel de alerta','en nivel de alerta','por encima del nivel de evacuación'][l.st];
+ let t=N?`En ${s.n}, la última marca es de ${m2(N.v)}, a las ${+N.t.slice(11,13)} del ${fd(N.t).replace('/',' del ')}. No es oficial. La oficial es de ${m2(l.v)}, ${e}. `:`En ${s.n}, el río Paraguay marca ${m2(l.v)}, ${e}. `;if(l.d!=null)t+=l.d>.005?`Subió ${Math.round(l.d*100)} centímetros en un día. `:l.d<-.005?`Bajó ${Math.round(-l.d*100)} centímetros en un día. `:'No cambió en el último día. ';
  return t+`El dato es ${viejo(l.age)}${s.saved?', guardado, porque no pude actualizarlo':''}.`+prTxt(s,d,def)}
 const stSrc=s=>`INA y Prefectura, medido el ${fd(lvl(s).when)}${pron(s)?`. Pronóstico INA del ${fd(pron(s).e||dateAt(0))}`:''}`;
 function flTxt(k){const f=FLOW.find(x=>x.k===k),r=flow(f),q=QUIET.find(x=>x.rio===k);let t='';
@@ -78,7 +78,7 @@ export const altosTxt=t=>{const j=L=>L.join(', ').replace(/, ([^,]*)$/,' y $1');
 const COMUN=['centro','san martin','libertad y circuito cinco','independencia','san juan'];
 export function findBarrio(q){const s=(' '+norm(q)+' ').replace(' circuito 5 ',' circuito cinco ');return INF.barrios.find(b=>{const n=norm(b.n.replace(/ \(.*/,''));return s.includes(' '+n+' ')&&(s.includes(' barrio ')||!COMUN.includes(n))})}
 export const antiguo=b=>b.f&&(new Date(INF.fecha)-new Date(b.f))/864e5>90;
-export const barTxt=b=>b.t?antiguo(b)?`${b.t} Son antecedentes: no tengo un reporte de esta crecida. Preguntá a Defensa Civil, 103.`:`${b.t} Es información del ${fd(b.f)}: puede haber cambiado.`:INF.textos[b.c][0];
+export const barTxt=b=>b.t?!reciente(b.f)?sinNov(b.f):antiguo(b)?`${b.t} Son antecedentes: no tengo un reporte de esta crecida. Preguntá a Defensa Civil, 103.`:`${b.t} Es información del ${fd(b.f)}: puede haber cambiado.`:INF.textos[b.c][0];
 const has0=(s,a)=>a.some(x=>s.includes(x));
 export const isWeather=q=>!/^(hola )?(buen|buenas|buenos)( \w+)?$/.test(norm(q))&&(has0(norm(q),['llov','lluev','lluvia','tormenta','paraguas','manana','pronostico','semana','modelo','dias','lunes','martes','miercoles','jueves','viernes','sabado','domingo','enero','diciembre','carnaval','pascua','navidad','nochebuena','ano nuevo','fin de ano','asado','pesca','lavar la ropa','noche','tarde','madrugada','siesta','mas calor','mas caluroso','mas fresco','mas frio'])||!when(q).def);
 export function answer(q,sel){const s=norm(q);const p=findPlace(q);const i=p>=0?p:sel;const L=LOC[i];const has=(...a)=>has0(s,a);const R=(text,view,src,mood)=>({sel:p>=0?p:null,text,view:view||null,src:src||'',mood:mood||'ok'});

@@ -68,6 +68,11 @@ export const fd=s=>{const[y,m,d]=s.slice(0,10).split('-');return`${+d}/${+m}`};
 export const dn=(s,i)=>i===0?'Hoy':i===1?'Mañana':['dom','lun','mar','mié','jue','vie','sáb'][new Date(s+'T12:00').getDay()];
 export const VB=r=>r.past===r.next?{sube:'sube y seguiría subiendo',baja:'baja y seguiría bajando','se mantiene':'se mantiene estable'}[r.past]:`ahora ${r.past} y en cinco días ${{sube:'estaría más alto',baja:'estaría más bajo','se mantiene':'seguiría parecido'}[r.next]}`;
 export const dateAt=i=>day(i);
+// Noticias: solo de hoy o de ayer. Lo anterior no se cuenta, pero el lugar sigue marcado con la fecha de su último dato
+export const reciente=f=>!!f&&f.slice(0,10)>=day(-1);
+export const sinNov=f=>`No tengo noticias de hoy ni de ayer: la última es del ${fd(f)}. Eso no quiere decir que el agua se haya ido.`;
+// Marca que pasa Ariel: va primero, como no oficial, hasta que el INA o Prefectura publiquen una más nueva
+export const noof=s=>{const n=(INF.noof||{})[s.id];return n&&reciente(n.t)&&n.t>s.s[s.s.length-1][0]?n:null};
 export const dow=(s)=>['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][new Date(s+'T12:00').getDay()];
 export const longd=i=>{const s=day(i);const[y,m,d]=s.split('-');return i===0?'hoy':i===1?'mañana':`el ${dow(s)} ${+d}${m!==day(0).slice(5,7)?' de '+MES[m-1]:''}`};
 

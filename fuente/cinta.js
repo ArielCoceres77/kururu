@@ -1,17 +1,17 @@
 // Cartel del menú principal: va pasando ríos, localidades y barrios, siempre en un renglón y del mismo tamaño.
-import{INF,ST,PA,lvl,rioInfo,fm,fd}from'./data.js';
+import{INF,ST,PA,lvl,rioInfo,fm,fd,reciente,noof}from'./data.js';
 const SEG=4800,NIV=['bajo alerta','en alerta','sobre evacuación'],DIR={sube:'crecería en 5 días',baja:'bajaría en 5 días',estable:'seguiría parecido',pico:'llegaría al pico'};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const dias=f=>Math.round((new Date(INF.fecha)-new Date(f))/864e5);
-const alt=(s,rio,lug)=>{const l=lvl(s);return{k:'rio'+s.id,c:l.st,h:`<b>Río ${rio} ${NIV[l.st]}</b> ${lug} ${fm(l.v)} m, ${fd(l.when)}`,go:'rios'}};
+const extra=(s,lug)=>{const n=noof(s);return n?{k:'no'+s.id,c:2,h:`<b>${lug} ${fm(n.v)} m, no oficial</b> ${fd(n.t)}, ${+n.t.slice(11,13)} h`,go:'rios'}:null};
+const alt=(s,rio,lug)=>{const l=lvl(s),n=noof(s);return{k:'rio'+s.id,c:l.st,h:n?`<b>${lug} ${fm(l.v)} m, oficial</b> ${fd(l.when)}`:`<b>Río ${rio} ${NIV[l.st]}</b> ${lug} ${fm(l.v)} m, ${fd(l.when)}`,go:'rios'}};
 const mod=n=>{const x=rioInfo(n);return x.dir?{k:n,c:0,h:`<b>Río ${n}</b> ${DIR[x.dir]}, según un modelo`,go:'rios'}:null};
-// Una placa de cada grupo por vuelta. Sin fecha no se muestra nada, y un barrio con más de 7 días sale del cartel.
+// Una placa de cada grupo por vuelta. Sin fecha no se muestra nada, y lo que no es de hoy o de ayer sale del cartel.
 export function placas(){
  const a=lvl(ST[0]).st>=lvl(ST[1]).st;const pg=[alt(ST[0],'Paraguay','Clorinda'),alt(ST[1],'Paraguay','Formosa')];if(!a)pg.reverse();
- const R=[pg[0],pg[1],alt(PA[0],'Paraná','Corrientes'),mod('Bermejo'),mod('Pilcomayo')].filter(Boolean);
- const L=INF.lugares.filter(o=>o.f).map(o=>({k:'l'+o.n,c:o.g==='grave'?2:1,h:`<b>${esc(o.rn||o.n)}:</b> ${esc(o.r||'mirá las novedades')}, ${fd(o.f)}`,go:'otros'}));
- const B=INF.barrios.map((b,i)=>({b,i})).filter(({b})=>b.f&&dias(b.f)<=7&&(b.c==='agua'||b.r)).sort((x,y)=>y.b.f.localeCompare(x.b.f)).map(({b,i})=>({k:'b'+b.n,c:b.c==='agua'?2:1,h:`<b>${esc(b.rn||b.n.replace(/ \(.*/,''))}:</b> ${esc(b.r||'hay agua informada')}, ${fd(b.f)}`,go:'barrio',i}));
- const V=(INF.calles||[]).map((c,i)=>({c,i})).filter(({c})=>dias(c.f)<=7&&c.e!=='abierta').map(({c,i})=>({k:'v'+c.n,c:c.e==='cortada'?2:1,h:`<b>${esc(c.rn||c.n)}:</b> ${esc(c.r)}, ${fd(c.f)}`,go:'calle',i}));
+ const R=[extra(ST[1],'Formosa'),extra(ST[0],'Clorinda'),pg[0],pg[1],alt(PA[0],'Paraná','Corrientes'),mod('Bermejo'),mod('Pilcomayo')].filter(Boolean);
+ const L=INF.lugares.filter(o=>reciente(o.f)).map(o=>({k:'l'+o.n,c:o.g==='grave'?2:1,h:`<b>${esc(o.rn||o.n)}:</b> ${esc(o.r||'mirá las novedades')}, ${fd(o.f)}`,go:'otros'}));
+ const B=INF.barrios.map((b,i)=>({b,i})).filter(({b})=>reciente(b.f)&&(b.c==='agua'||b.r)).sort((x,y)=>y.b.f.localeCompare(x.b.f)).map(({b,i})=>({k:'b'+b.n,c:b.c==='agua'?2:1,h:`<b>${esc(b.rn||b.n.replace(/ \(.*/,''))}:</b> ${esc(b.r||'hay agua informada')}, ${fd(b.f)}`,go:'barrio',i}));
+ const V=(INF.calles||[]).map((c,i)=>({c,i})).filter(({c})=>reciente(c.f)&&c.e!=='abierta').map(({c,i})=>({k:'v'+c.n,c:c.e==='cortada'?2:1,h:`<b>${esc(c.rn||c.n)}:</b> ${esc(c.r)}, ${fd(c.f)}`,go:'calle',i}));
  const G=[R,V,L,B].filter(g=>g.length),n=Math.max(...G.map(g=>g.length)),o=[];for(let i=0;i<n;i++)for(const g of G)o.push(g[i%g.length]);return o}
 export function cinta(el,{quieta,abrir}){
  let P=[],i=0,at=Date.now(),toca=false,x0=null,mov=false;const quieto=matchMedia('(prefers-reduced-motion:reduce)');

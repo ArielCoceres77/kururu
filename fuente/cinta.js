@@ -1,5 +1,5 @@
 // Cartel del menú principal: va pasando ríos, localidades y barrios, siempre en un renglón y del mismo tamaño.
-import{INF,ST,PA,lvl,rioInfo,fm,fd,reciente,noof}from'./data.js';
+import{INF,ST,PA,lvl,rioInfo,fm,fd,reciente,noof}from'./data.js';import{notis}from'./notis.js';
 const SEG=4800,NIV=['bajo alerta','en alerta','sobre evacuación'],DIR={sube:'crecería en 5 días',baja:'bajaría en 5 días',estable:'seguiría parecido',pico:'llegaría al pico'};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const extra=(s,lug)=>{const n=noof(s);return n?{k:'no'+s.id,c:2,h:`<b>${lug} ${fm(n.v)} m, ${n.of?'Prefectura':'no oficial'}</b> ${fd(n.t)}, ${+n.t.slice(11,13)} h`,go:'rios'}:null};
@@ -12,7 +12,8 @@ export function placas(){
  const L=INF.lugares.filter(o=>reciente(o.f)).map(o=>({k:'l'+o.n,c:o.g==='grave'?2:1,h:`<b>${esc(o.rn||o.n)}:</b> ${esc(o.r||'mirá las novedades')}, ${fd(o.f)}`,go:'otros'}));
  const B=INF.barrios.map((b,i)=>({b,i})).filter(({b})=>reciente(b.f)&&(b.c==='agua'||b.r)).sort((x,y)=>y.b.f.localeCompare(x.b.f)).map(({b,i})=>({k:'b'+b.n,c:b.c==='agua'?2:1,h:`<b>${esc(b.rn||b.n.replace(/ \(.*/,''))}:</b> ${esc(b.r||'hay agua informada')}, ${fd(b.f)}`,go:'barrio',i}));
  const V=(INF.calles||[]).map((c,i)=>({c,i})).filter(({c})=>reciente(c.f)&&c.e!=='abierta').map(({c,i})=>({k:'v'+c.n,c:c.e==='cortada'?2:1,h:`<b>${esc(c.rn||c.n)}:</b> ${esc(c.r)}, ${fd(c.f)}`,go:'calle',i}));
- const G=[R,V,L,B].filter(g=>g.length),n=Math.max(...G.map(g=>g.length)),o=[];for(let i=0;i<n;i++)for(const g of G)o.push(g[i%g.length]);return o}
+ const N=notis().filter(n=>n.r).map((n,i)=>({k:'n'+i+n.r,c:{buena:0,dato:0,alerta:1,grave:2}[n.g]||0,h:`<b>${esc(n.n||'Noticias')}:</b> ${esc(n.r)}, ${fd(n.f)}`,go:'noticias'}));
+ const G=[N,R,V,L,B].filter(g=>g.length),n=Math.max(...G.map(g=>g.length)),o=[];for(let i=0;i<n;i++)for(const g of G)o.push(g[i%g.length]);return o}
 export function cinta(el,{quieta,abrir}){
  let P=[],i=0,at=Date.now(),toca=false,x0=null,mov=false;const quieto=matchMedia('(prefers-reduced-motion:reduce)');
  const nodo=p=>{const s=document.createElement('span');s.innerHTML=p.h;return s};

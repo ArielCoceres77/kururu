@@ -17,6 +17,9 @@ for l in j['lugares']:
     ok(re.match(D,l['f']) and l['u'].startswith('https://'),'lugar '+l['n'])
     a=l.get('ad');ok(not a or re.match(D,a['f']) and a['t'] and a['s'] and a['u'].startswith('https://'),'ad (adónde van) sin fecha, texto o fuente en '+l['n'])
 for x in j['barrios']+j['lugares']:ok(len(x.get('r','')+x.get('rn',x['n'].split(' (')[0]))<=48 or 'r' not in x,'frase larga para el cartel: '+x['n'])
+for x in j.get('noticias',[]):
+    n=x.get('tt','sin título');ok(re.match(D,x['f']) and x['t'] and x['s'] and x.get('g') in('buena','alerta','grave','dato'),'noticia '+n);ok(x.get('u','https://').startswith('https://') and ('u' in x or x.get('no')),'noticia sin enlace: solo si es no oficial: '+n)
+    ok(len(x.get('n','Noticias')+x.get('r',''))<=48,'frase larga para el cartel: '+n);ok(all(len(r) in(2,3) and isinstance(r[1],int) and abs(r[1])<100 for r in x.get('L',[])),'filas de la noticia '+n)
 for f in j['fotos']:ok(re.match(D,f['f']) and f['capa'] in('HLS_S30_Nadir_BRDF_Adjusted_Reflectance','HLS_L30_Nadir_BRDF_Adjusted_Reflectance'),'foto '+f['f'])
 S=j.get('serie') or {}
 for k in('ina','ina55','pref'):
